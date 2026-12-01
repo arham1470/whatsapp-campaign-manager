@@ -153,37 +153,61 @@ svg {
 .brand {
   position: relative;
   height: 76px;
-  padding: 0 18px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 8px;
+  background: radial-gradient(210px 95px at 18% 0%, rgba(52, 211, 153, 0.15), transparent 72%);
   border-bottom: 1px solid var(--sidebar-border);
 }
 
 .brand-link {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
   text-decoration: none;
   min-width: 0;
   flex: 1;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+.brand-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(167, 243, 208, 0.16);
 }
 
 .brand-logo-tile {
+  position: relative;
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
+  padding: 6px;
   border-radius: 12px;
-  background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
+  background: linear-gradient(155deg, #ffffff 0%, #dcfce7 100%);
   display: grid;
   place-items: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 #ffffff;
   transition: transform 0.2s var(--ease);
 }
 
 .brand-link:hover .brand-logo-tile {
-  transform: scale(1.03);
+  transform: scale(1.04);
+}
+
+.brand-live-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #34d399;
+  border: 2px solid #06221a;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
 }
 
 .brand-logo-mark {
@@ -200,21 +224,44 @@ svg {
   line-height: 1.15;
 }
 
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .brand-copy strong {
   color: #ffffff;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
-.brand-copy span {
-  color: #7ee2b8;
+.brand-pill {
+  font-style: normal;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  color: #86efac;
+  line-height: 1.35;
+}
+
+.brand-sub,
+.brand-copy > span:last-child {
+  color: #8cb8a6;
   font-size: 0.68rem;
   font-weight: 500;
-  margin-top: 2px;
+  margin-top: 3px;
   letter-spacing: 0.01em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Fallback if brand-logo-full exists anywhere */
@@ -229,16 +276,15 @@ svg {
 }
 
 .brand .sidebar-collapse {
-  position: absolute;
-  right: -14px;
-  top: 24px;
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 999px !important;
-  background: #ffffff;
-  color: var(--text-2);
-  border: 1px solid var(--border-solid) !important;
-  box-shadow: 0 4px 14px rgba(6, 24, 18, 0.16);
+  position: static;
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px;
+  border-radius: 9px !important;
+  background: rgba(255, 255, 255, 0.06);
+  color: #b7ccc3;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: none;
   z-index: 2;
   transition: transform 0.22s var(--ease), background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
@@ -250,9 +296,9 @@ svg {
 }
 
 .brand .sidebar-collapse:hover {
-  background: var(--primary-soft);
-  color: var(--primary-dark);
-  border-color: #a7f3d0 !important;
+  background: rgba(52, 211, 153, 0.18);
+  color: #ffffff;
+  border-color: rgba(52, 211, 153, 0.34) !important;
 }
 
 .nav-list {
@@ -431,6 +477,7 @@ body.sidebar-collapsed .brand {
 body.sidebar-collapsed .brand-link {
   justify-content: center;
   flex: 0 0 auto;
+  padding: 4px;
 }
 
 body.sidebar-collapsed .brand-copy,
@@ -441,8 +488,22 @@ body.sidebar-collapsed .sidebar-foot {
 }
 
 body.sidebar-collapsed .sidebar-collapse {
-  right: -14px;
-  top: 24px;
+  position: absolute;
+  right: -13px;
+  top: 25px;
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 999px !important;
+  background: #072b21;
+  color: #a7f3d0;
+  border: 1px solid rgba(52, 211, 153, 0.36) !important;
+  box-shadow: 0 4px 12px rgba(4, 20, 15, 0.3);
+}
+
+body.sidebar-collapsed .sidebar-collapse:hover {
+  background: #093a2d;
+  color: #ffffff;
+  border-color: rgba(52, 211, 153, 0.6) !important;
 }
 
 body.sidebar-collapsed .sidebar-collapse svg {
