@@ -57,7 +57,30 @@
       <main class="content">
         <section id="qrBanner" class="qr-banner" hidden><div class="qr-copy"><span class="qr-kicker">ACTION REQUIRED</span><h2>Connect your WhatsApp account</h2><p>Open WhatsApp on your phone, choose <strong>Linked devices</strong>, then scan this code.</p></div><div class="qr-frame"><img id="qrImage" alt="QR code to link WhatsApp" /></div></section>
         <section id="view-dashboard" class="view is-active" data-page-title="Dashboard" data-page-eyebrow="Overview">
-          <div class="hero-row"><div><h2>Good to see you <span aria-hidden="true">👋</span></h2><p>Here’s how your WhatsApp campaigns are performing.</p></div><button class="btn btn-primary" type="button" data-view-link="create"><svg><use href="#i-plus"/></svg>Create campaign</button></div>
+          <div class="hero-row">
+            <div class="hero-bg-mark" aria-hidden="true">
+              <svg viewBox="0 0 180 120" fill="none">
+                <circle cx="142" cy="28" r="22" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="142" cy="28" r="10" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M24 92c18-28 46-42 84-42 18 0 34 4 48 12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5"/>
+                <rect x="64" y="64" width="44" height="30" rx="8" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M76 77h20M76 84h13" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="32" cy="36" r="3" fill="currentColor"/>
+                <circle cx="52" cy="22" r="2" fill="currentColor"/>
+                <circle cx="106" cy="24" r="2.5" fill="currentColor"/>
+                <circle cx="128" cy="96" r="2.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="hero-copy">
+              <span class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>Campaign workspace</span>
+              <h2>WhatsApp campaign overview</h2>
+              <p>Here’s how your WhatsApp campaigns are performing.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-secondary" type="button" data-view-link="history"><svg><use href="#i-history"/></svg>View history</button>
+              <button class="btn btn-primary" type="button" data-view-link="create"><svg><use href="#i-plus"/></svg>Create campaign</button>
+            </div>
+          </div>
           <div class="kpi-grid dashboard-kpis"><article class="kpi-card"><span class="kpi-icon tone-neutral"><svg><use href="#i-campaign"/></svg></span><div><span>Total campaigns</span><strong id="dashCampaigns">0</strong><small id="dashCampaignMeta">No campaigns yet</small></div></article><article class="kpi-card"><span class="kpi-icon tone-violet"><svg><use href="#i-users"/></svg></span><div><span>Total contacts</span><strong id="dashContacts">0</strong><small>Across all campaigns</small></div></article><article class="kpi-card"><span class="kpi-icon tone-blue"><svg><use href="#i-send"/></svg></span><div><span>Messages sent</span><strong id="dashSent">0</strong><small id="dashSentMeta">0 processed</small></div></article><article class="kpi-card"><span class="kpi-icon tone-green"><svg><use href="#i-checks"/></svg></span><div><span>Delivered</span><strong id="dashDelivered">0</strong><small id="dashDeliveryRate">0% delivery rate</small></div></article><article class="kpi-card"><span class="kpi-icon tone-cyan"><svg><use href="#i-eye"/></svg></span><div><span>Messages read</span><strong id="dashRead">0</strong><small id="dashReadRate">0% read rate</small></div></article><article class="kpi-card"><span class="kpi-icon tone-red"><svg><use href="#i-alert"/></svg></span><div><span>Failed</span><strong id="dashFailed">0</strong><small id="dashFailureRate">0% failure rate</small></div></article></div>
           <div class="dashboard-grid"><article class="card chart-card"><div class="card-heading"><div><h3>Campaign performance</h3><p>Message outcomes across recent campaigns</p></div><span class="period-chip">Last 8</span></div><div id="performanceChart" class="performance-chart"></div><div class="chart-legend"><span><i class="legend-sent"></i>Sent</span><span><i class="legend-delivered"></i>Delivered</span><span><i class="legend-read"></i>Read</span><span><i class="legend-failed"></i>Failed</span></div></article><article class="card activity-card"><div class="card-heading"><div><h3>Campaign health</h3><p>Current status breakdown</p></div></div><div id="healthDonut" class="health-donut"><div class="donut"><span><strong>0</strong>total</span></div><div id="healthLegend" class="health-legend"></div></div></article></div>
           <article class="card recent-card"><div class="card-heading"><div><h3>Recent campaigns</h3><p>Your latest campaign activity</p></div><button class="text-btn" type="button" data-view-link="history">View all</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Campaign</th><th>Status</th><th>Recipients</th><th>Delivered</th><th>Read</th><th>Created</th><th></th></tr></thead><tbody id="recentCampaignsBody"></tbody></table></div></article>
