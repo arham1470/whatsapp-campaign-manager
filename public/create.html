@@ -6,6 +6,9 @@
   <meta name="description" content="Create and launch a new WhatsApp bulk campaign." />
   <title>WAManager — New campaign</title>
   <link rel="icon" type="image/png" href="/assets/wamanager-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -16,7 +19,8 @@
     <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7h-5V2M4 17h5v5"/><path d="M18.4 18.4A9 9 0 0 1 4 17M5.6 5.6A9 9 0 0 1 20 7"/></symbol>
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></symbol>
@@ -27,22 +31,33 @@
   <div class="app-shell">
     <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
       <div class="brand">
-        <img class="brand-logo-full" src="/assets/wamanager-logo.png" alt="WAManager" />
+        <a class="brand-link" href="/">
+          <span class="brand-logo-tile">
+            <img class="brand-logo-mark" src="/assets/logo-only.png" alt="WAManager" />
+          </span>
+          <span class="brand-copy">
+            <strong>WAManager</strong>
+            <span>Campaign Suite</span>
+          </span>
+        </a>
         <button id="sidebarCollapse" class="icon-btn sidebar-collapse" type="button" aria-label="Collapse sidebar"><svg><use href="#i-chevron"/></svg></button>
       </div>
       <nav class="nav-list">
         <p class="nav-label">Workspace</p>
-        <a class="nav-item" href="/"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
-        <a class="nav-item is-active" href="/create" aria-current="page"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
-        <a class="nav-item" href="/history"><svg><use href="#i-history"/></svg><span>Campaign history</span></a>
-        <a class="nav-item" href="/monitor"><svg><use href="#i-send"/></svg><span>Message tracking</span></a>
+        <a class="nav-item" href="/" data-tooltip="Dashboard"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+        <a class="nav-item is-active" href="/create" aria-current="page" data-tooltip="New campaign"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
+        <a class="nav-item" href="/history" data-tooltip="Campaign history"><svg><use href="#i-history"/></svg><span>Campaign history</span></a>
+        <a class="nav-item" href="/monitor" data-tooltip="Message tracking"><svg><use href="#i-send"/></svg><span>Message tracking</span></a>
       </nav>
       <div class="sidebar-foot">
         <div class="sidebar-help">
           <span class="sidebar-help-icon">?</span>
-          <div><strong>Need a hand?</strong><span>Review the setup guide in doc.md</span></div>
+          <div><strong>Setup &amp; docs</strong><span>Review campaign setup tips in doc.md</span></div>
         </div>
-        <span class="version">WAManager v1.0</span>
+        <div class="sidebar-meta-row">
+          <span class="version">WAManager v1.0</span>
+          <span class="sidebar-status-tag"><i></i>Live SSE</span>
+        </div>
       </div>
     </aside>
     <div class="app-main">
@@ -55,12 +70,12 @@
           </div>
         </div>
         <div class="topbar-actions">
-          <a class="btn btn-primary topbar-create" href="/create"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
-          <span class="topbar-divider" aria-hidden="true"></span>
           <div id="connectionPill" class="connection-pill status-initializing"><span class="status-dot"></span><span id="connectionText">Connecting</span></div>
           <div id="accountBlock" class="account-block" hidden><span class="avatar" id="accountAvatar">WA</span><div><strong id="accountName">WhatsApp</strong><span id="accountLabel"></span></div></div>
           <button id="restartBtn" class="icon-btn" type="button" title="Restart WhatsApp session" aria-label="Restart WhatsApp session"><svg><use href="#i-refresh"/></svg></button>
           <button id="logoutBtn" class="icon-btn danger-icon" type="button" title="Log out of WhatsApp" aria-label="Log out of WhatsApp"><svg><use href="#i-logout"/></svg></button>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <a class="btn btn-primary topbar-create" href="/create"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
         </div>
       </header>
       <main class="content">

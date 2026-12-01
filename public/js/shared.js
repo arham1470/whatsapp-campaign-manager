@@ -106,11 +106,12 @@ window.WAManager = (() => {
 
   function campaignRow(c, compact = false) {
     const detailsHref = `/monitor?campaign=${encodeURIComponent(c.id)}`;
+    const iconTone = c.status ? ` is-${escapeHtml(c.status)}` : '';
     const middleCells = compact
-      ? `<td>${badge(c.status)}</td><td>${number(c.stats.total)}</td><td>${number(deliveredCount(c.stats))}</td><td>${number(c.stats.read)}</td><td>${formatDate(c.createdAt, true)}</td>`
-      : `<td>${formatDate(c.createdAt)}</td><td>${number(c.stats.total)}</td><td>${number(deliveredCount(c.stats))}</td><td>${number(c.stats.failed)}</td><td>${badge(c.status)}</td>`;
+      ? `<td>${badge(c.status)}</td><td class="num">${number(c.stats.total)}</td><td class="num">${number(deliveredCount(c.stats))}</td><td class="num">${number(c.stats.read)}</td><td>${formatDate(c.createdAt, true)}</td>`
+      : `<td>${formatDate(c.createdAt)}</td><td class="num">${number(c.stats.total)}</td><td class="num">${number(deliveredCount(c.stats))}</td><td class="num">${number(c.stats.failed)}</td><td>${badge(c.status)}</td>`;
 
-    return `<tr><td><div class="campaign-cell"><span class="campaign-cell-icon">${iconUse('i-campaign')}</span><div><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml((c.template || 'Photo campaign').slice(0, 46))}</span></div></div></td>${middleCells}<td><a class="table-action" href="${detailsHref}">View details</a></td></tr>`;
+    return `<tr><td><div class="campaign-cell"><span class="campaign-cell-icon${iconTone}">${iconUse('i-campaign')}</span><div><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml((c.template || 'Photo campaign').slice(0, 48))}</span></div></div></td>${middleCells}<td class="actions-col"><a class="table-action" href="${detailsHref}"><span>View details</span>${iconUse('i-arrow-right')}</a></td></tr>`;
   }
 
   function closeMobileNav() {

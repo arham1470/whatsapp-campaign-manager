@@ -4,6 +4,7 @@
     escapeHtml,
     number,
     pct,
+    formatDate,
     successfulCount,
     deliveredCount,
     apiJson,
@@ -13,6 +14,8 @@
   } = window.WAManager;
 
   const els = {
+    heroActiveCount: $('heroActiveCount'),
+    heroDeliveryRate: $('heroDeliveryRate'),
     dashCampaigns: $('dashCampaigns'),
     dashCampaignMeta: $('dashCampaignMeta'),
     dashContacts: $('dashContacts'),
@@ -25,12 +28,15 @@
     dashFailed: $('dashFailed'),
     dashFailureRate: $('dashFailureRate'),
     performanceChart: $('performanceChart'),
+    performanceLegend: $('performanceLegend'),
     healthDonut: $('healthDonut'),
     healthLegend: $('healthLegend'),
     recentCampaignsBody: $('recentCampaignsBody'),
   };
 
   let campaigns = [];
+  const visibleSeries = new Set(['sent', 'delivered', 'read', 'failed']);
+  let hoveredSeries = null;
 
   function aggregateStats() {
     return campaigns.reduce(
@@ -45,6 +51,44 @@
     );
   }
 
+  function applySeriesVisibility() {
+    if (!els.performanceChart) return;
+    els.performanceChart.querySelectorAll('.chart-bar[data-series]').forEach((bar) => {
+      const series = bar.dataset.series;
+      const isVisible = visibleSeries.has(series);
+      bar.classList.toggle('is-series-hidden', !isVisible);
+      bar.classList.toggle('is-series-dimmed', Boolean(hoveredSeries && hoveredSeries !== series && isVisible));
+    });
+  }
+
+  function bindChartLegend() {
+    if (!els.performanceLegend) return;
+    els.performanceLegend.querySelectorAll('.chart-legend-item[data-series]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const series = btn.dataset.series;
+        if (visibleSeries.has(series)) {
+          if (visibleSeries.size === 1) return; // keep at least one series visible
+          visibleSeries.delete(series);
+        } else {
+          visibleSeries.add(series);
+        }
+        const active = visibleSeries.has(series);
+        btn.classList.toggle('is-off', !active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        renderPerformanceChart();
+      });
+
+      btn.addEventListener('mouseenter', () => {
+        hoveredSeries = btn.dataset.series;
+        applySeriesVisibility();
+      });
+      btn.addEventListener('mouseleave', () => {
+        hoveredSeries = null;
+        applySeriesVisibility();
+      });
+    });
+  }
+
   function renderPerformanceChart() {
     const recent = campaigns.slice(0, 8).reverse();
     if (!recent.length) {
@@ -52,10 +96,16 @@
       return;
     }
 
-    const rawMax = Math.max(
-      1,
-      ...recent.flatMap((c) => [successfulCount(c.stats), deliveredCount(c.stats), c.stats.read || 0, c.stats.failed || 0])
-    );
+    const activeSeriesValues = recent.flatMap((c) => {
+      const vals = [];
+      if (visibleSeries.has('sent')) vals.push(successfulCount(c.stats));
+      if (visibleSeries.has('delivered')) vals.push(deliveredCount(c.stats));
+      if (visibleSeries.has('read')) vals.push(c.stats.read || 0);
+      if (visibleSeries.has('failed')) vals.push(c.stats.failed || 0);
+      return vals;
+    });
+
+    const rawMax = Math.max(1, ...activeSeriesValues);
     const step = Math.max(1, Math.ceil(rawMax / 4));
     const max = step * 4;
     const ticks = [max, step * 3, step * 2, step, 0];
@@ -64,7 +114,7 @@
       .map((val) => `<div class="chart-grid-line"><span>${number(val)}</span></div>`)
       .join('')}</div>`;
 
-    const barsHtml = `<div class="chart-groups">${recent
+    const barsHtml = `<div class="chart-groups" data-count="${recent.length}">${recent
       .map((c) => {
         const sent = successfulCount(c.stats);
         const delivered = deliveredCount(c.stats);
@@ -76,61 +126,120 @@
           ['read', 'Read', read],
           ['failed', 'Failed', failed],
         ];
-        const tooltip = `<div class="chart-tooltip" role="tooltip"><strong>${escapeHtml(c.name)}</strong><div class="chart-tooltip-list">${bars
+        const deliveryRate = pct(delivered, sent);
+        const dateStr = formatDate(c.createdAt, true);
+        const tooltip = `<div class="chart-tooltip" role="tooltip"><strong>${escapeHtml(c.name)}</strong><span class="chart-tooltip-sub">${escapeHtml(dateStr)} · ${deliveryRate} delivered</span><div class="chart-tooltip-list">${bars
           .map(
             ([kind, label, value]) =>
               `<div class="chart-tooltip-row"><i class="legend-${kind}"></i><span>${label}</span><b>${number(value)}</b></div>`
           )
           .join('')}</div></div>`;
         return `<div class="chart-group" tabindex="0">${tooltip}<div class="chart-bars">${bars
-          .map(
-            ([kind, label, value]) =>
-              `<i class="chart-bar bar-${kind}" style="height:${value > 0 ? Math.max(3, (value / max) * 100) : 0}%" aria-label="${escapeHtml(c.name)} ${label}: ${value}"></i>`
-          )
+          .map(([kind, label, value]) => {
+            const isVisible = visibleSeries.has(kind);
+            const isZero = value <= 0;
+            const heightPct = isVisible && !isZero ? Math.max(5, (value / max) * 100) : 0;
+            const classes = [
+              'chart-bar',
+              `bar-${kind}`,
+              isZero ? 'is-zero' : '',
+              isVisible ? '' : 'is-series-hidden',
+            ]
+              .filter(Boolean)
+              .join(' ');
+            return `<i class="${classes}" data-series="${kind}" data-value="${number(value)}" style="height:${heightPct}%" aria-label="${escapeHtml(c.name)} ${label}: ${value}"></i>`;
+          })
           .join('')}</div><span class="chart-label">${escapeHtml(c.name)}</span></div>`;
       })
       .join('')}</div>`;
 
     els.performanceChart.innerHTML = `${gridHtml}${barsHtml}`;
+    applySeriesVisibility();
+  }
+
+  function setHealthFocus(status, counts, total) {
+    const donut = els.healthDonut.querySelector('.donut');
+    if (!donut) return;
+    const centerStrong = donut.querySelector('.donut-center strong');
+    const centerSpan = donut.querySelector('.donut-center span');
+
+    donut.querySelectorAll('.donut-segment').forEach((seg) => {
+      const match = status && seg.dataset.status === status;
+      seg.classList.toggle('is-highlighted', Boolean(match));
+      seg.classList.toggle('is-dimmed', Boolean(status && !match));
+    });
+
+    els.healthLegend.querySelectorAll('.health-row').forEach((row) => {
+      row.classList.toggle('is-active', Boolean(status && row.dataset.status === status));
+    });
+
+    if (centerStrong && centerSpan) {
+      if (status && counts[status] !== undefined) {
+        centerStrong.textContent = number(counts[status]);
+        centerSpan.textContent = `${status} (${pct(counts[status], total)})`;
+      } else {
+        centerStrong.textContent = number(total);
+        centerSpan.textContent = total === 1 ? 'campaign' : 'campaigns';
+      }
+    }
   }
 
   function renderHealth() {
-    const colors = { completed: '#16a34a', running: '#087a5b', paused: '#f59e0b', draft: '#94a3b8', stopped: '#dc2626' };
+    const colors = {
+      completed: '#10b981',
+      running: '#2563eb',
+      paused: '#f59e0b',
+      draft: '#94a3b8',
+      stopped: '#f43f5e',
+    };
     const counts = campaigns.reduce((map, c) => {
       map[c.status] = (map[c.status] || 0) + 1;
       return map;
     }, {});
     const total = campaigns.length;
-    const radius = 60;
+    const radius = 62;
     const circumference = 2 * Math.PI * radius;
     let offset = 0;
     const entries = Object.entries(counts);
-    const gap = entries.length > 1 ? 3.5 : 0;
+    const gap = entries.length > 1 ? 4 : 0;
 
     const segments = total
       ? entries
           .map(([status, count]) => {
             const segLen = (count / total) * circumference;
-            const drawLen = Math.max(1.5, segLen - gap);
+            const drawLen = Math.max(2, segLen - gap);
             const dashOffset = -offset;
             offset += segLen;
-            return `<circle class="donut-segment" cx="80" cy="80" r="${radius}" fill="none" stroke="${colors[status] || '#64748b'}" stroke-width="16" stroke-dasharray="${drawLen} ${circumference - drawLen}" stroke-dashoffset="${dashOffset}" stroke-linecap="butt" data-status="${escapeHtml(status)}" />`;
+            return `<circle class="donut-segment" cx="84" cy="84" r="${radius}" fill="none" stroke="${colors[status] || '#64748b'}" stroke-width="16" stroke-dasharray="${drawLen} ${circumference - drawLen}" stroke-dashoffset="${dashOffset}" stroke-linecap="butt" data-status="${escapeHtml(status)}" />`;
           })
           .join('')
       : '';
 
     const donut = els.healthDonut.querySelector('.donut');
     donut.style.background = 'none';
-    donut.innerHTML = `<svg class="donut-svg" viewBox="0 0 160 160" aria-hidden="true"><circle class="donut-track" cx="80" cy="80" r="${radius}" fill="none" stroke="#eef3f1" stroke-width="16" />${segments}</svg><div class="donut-center"><strong>${number(total)}</strong><span>${total === 1 ? 'campaign' : 'campaigns'}</span></div>`;
+    donut.innerHTML = `<svg class="donut-svg" viewBox="0 0 168 168" aria-hidden="true"><circle class="donut-track" cx="84" cy="84" r="${radius}" fill="none" stroke="#eef3f1" stroke-width="16" />${segments}</svg><div class="donut-center"><strong>${number(total)}</strong><span>${total === 1 ? 'campaign' : 'campaigns'}</span></div>`;
 
     els.healthLegend.innerHTML = total
       ? entries
-          .map(
-            ([status, count]) =>
-              `<div class="health-row" data-status="${escapeHtml(status)}"><i style="background:${colors[status] || '#64748b'}"></i><span>${escapeHtml(status)}</span><strong>${number(count)}</strong><em>${pct(count, total)}</em></div>`
-          )
+          .map(([status, count]) => {
+            const share = Math.round((count / total) * 100);
+            const color = colors[status] || '#64748b';
+            return `<div class="health-row" data-status="${escapeHtml(status)}" tabindex="0"><div class="health-row-main"><i style="background:${color}"></i><span>${escapeHtml(status)}</span><strong>${number(count)}</strong><em>${share}%</em></div><div class="health-bar-track"><div class="health-bar-fill" style="width:${share}%;background:${color}"></div></div></div>`;
+          })
           .join('')
       : '<span class="health-empty">No campaign data yet</span>';
+
+    donut.querySelectorAll('.donut-segment').forEach((seg) => {
+      seg.addEventListener('mouseenter', () => setHealthFocus(seg.dataset.status, counts, total));
+      seg.addEventListener('mouseleave', () => setHealthFocus(null, counts, total));
+    });
+
+    els.healthLegend.querySelectorAll('.health-row').forEach((row) => {
+      row.addEventListener('mouseenter', () => setHealthFocus(row.dataset.status, counts, total));
+      row.addEventListener('mouseleave', () => setHealthFocus(null, counts, total));
+      row.addEventListener('focus', () => setHealthFocus(row.dataset.status, counts, total));
+      row.addEventListener('blur', () => setHealthFocus(null, counts, total));
+    });
   }
 
   function renderRecentCampaigns() {
@@ -143,15 +252,21 @@
     const totals = aggregateStats();
     const sent = successfulCount(totals);
     const delivered = deliveredCount(totals);
+    const activeCount = campaigns.filter((c) => c.status === 'running').length;
+    const deliveryRateText = pct(delivered, sent);
+
+    if (els.heroActiveCount) els.heroActiveCount.textContent = number(activeCount);
+    if (els.heroDeliveryRate) els.heroDeliveryRate.textContent = deliveryRateText;
+
     els.dashCampaigns.textContent = number(campaigns.length);
     els.dashCampaignMeta.textContent = campaigns.length
-      ? `${campaigns.filter((c) => c.status === 'running').length} currently running`
+      ? `${activeCount} currently running`
       : 'No campaigns yet';
     els.dashContacts.textContent = number(totals.total);
     els.dashSent.textContent = number(sent);
     els.dashSentMeta.textContent = `${number(totals.completed)} processed`;
     els.dashDelivered.textContent = number(delivered);
-    els.dashDeliveryRate.textContent = `${pct(delivered, sent)} delivery rate`;
+    els.dashDeliveryRate.textContent = `${deliveryRateText} delivery rate`;
     els.dashRead.textContent = number(totals.read);
     els.dashReadRate.textContent = `${pct(totals.read, delivered)} read rate`;
     els.dashFailed.textContent = number(totals.failed);
@@ -169,6 +284,7 @@
   }
 
   (async function init() {
+    bindChartLegend();
     renderDashboard();
     els.recentCampaignsBody.innerHTML = '<tr class="empty-row"><td colspan="7">Loading campaigns…</td></tr>';
 
