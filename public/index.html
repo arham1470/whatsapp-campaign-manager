@@ -210,12 +210,26 @@
                   <h3>Campaign health</h3>
                   <p>Current status breakdown</p>
                 </div>
+                <span id="healthBadge" class="health-pill">No data</span>
               </div>
               <div id="healthDonut" class="health-donut">
-                <div class="donut">
-                  <div class="donut-center"><strong>0</strong><span>campaigns</span></div>
+                <div class="donut-stage">
+                  <div class="donut">
+                    <div class="donut-center"><strong>0</strong><span>campaigns</span></div>
+                  </div>
                 </div>
                 <div id="healthLegend" class="health-legend"></div>
+              </div>
+              <div class="health-footer">
+                <div class="health-foot-stat">
+                  <span>Completion rate</span>
+                  <strong id="healthCompletionRate">0%</strong>
+                </div>
+                <span class="health-foot-divider" aria-hidden="true"></span>
+                <div class="health-foot-stat">
+                  <span>Active now</span>
+                  <strong id="healthActiveNow">0</strong>
+                </div>
               </div>
             </article>
           </div>

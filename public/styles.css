@@ -1832,22 +1832,84 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   border-radius: 3px;
 }
 
-/* Campaign Health Donut */
+/* Campaign Health Card & Donut */
+.activity-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(240px 160px at 100% 0%, rgba(16, 185, 129, 0.08), transparent 72%),
+    linear-gradient(180deg, #ffffff 0%, #fcfefd 100%);
+}
+
+.health-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border-solid);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.health-pill:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.health-pill.is-healthy {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.health-pill.is-running {
+  background: var(--blue-soft);
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.health-pill.is-warn {
+  background: var(--coral-soft);
+  border-color: #fecdd3;
+  color: #be123c;
+}
+
 .health-donut {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  flex: 1;
+}
+
+.donut-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
-  min-height: 260px;
+  padding: 12px 0;
+  border-radius: 16px;
+  background:
+    radial-gradient(120px 120px at 50% 50%, rgba(16, 185, 129, 0.06), transparent 72%),
+    var(--surface-2);
+  border: 1px solid rgba(15, 31, 25, 0.055);
 }
 
 .donut {
-  width: 168px;
-  height: 168px;
+  width: 176px;
+  height: 176px;
   border-radius: 50%;
   background: none;
   position: relative;
-  flex: 0 0 168px;
+  flex: 0 0 176px;
   display: grid;
   place-items: center;
 }
@@ -1860,33 +1922,38 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
 }
 
 .donut-segment {
-  transition: opacity 0.18s ease, stroke-width 0.18s var(--ease);
+  transition: opacity 0.18s ease, stroke-width 0.18s var(--ease), filter 0.18s ease;
   cursor: pointer;
 }
 
 .donut-segment:hover,
 .donut-segment.is-highlighted {
-  stroke-width: 19;
+  stroke-width: 18;
+  filter: drop-shadow(0 4px 10px rgba(6, 24, 18, 0.16));
 }
 
 .donut-segment.is-dimmed {
-  opacity: 0.3;
+  opacity: 0.28;
 }
 
 .donut-center {
   position: absolute;
-  inset: 0;
+  inset: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(15, 31, 25, 0.06);
+  box-shadow: 0 4px 14px rgba(6, 24, 18, 0.06);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   pointer-events: none;
-  padding: 16px;
+  padding: 10px;
 }
 
 .donut-center strong {
-  font-size: 2rem;
+  font-size: 1.85rem;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.035em;
@@ -1895,44 +1962,46 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
 }
 
 .donut-center span {
-  margin-top: 4px;
-  font-size: 0.74rem;
+  margin-top: 3px;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--muted);
   text-transform: capitalize;
+  line-height: 1.2;
 }
 
 .health-legend {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 150px;
-  flex: 1;
-  max-width: 230px;
+  gap: 8px;
+  width: 100%;
 }
 
 .health-row {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 8px 11px;
-  border-radius: 11px;
-  border: 1px solid transparent;
-  font-size: 0.78rem;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid rgba(15, 31, 25, 0.06);
+  font-size: 0.8rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s var(--ease), box-shadow 0.16s ease;
 }
 
 .health-row:hover,
 .health-row.is-active {
-  background: var(--surface-2);
-  border-color: var(--border-solid);
+  background: #ffffff;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-xs);
+  transform: translateY(-1px);
 }
 
 .health-row-main {
   display: grid;
   grid-template-columns: 9px 1fr auto auto;
-  gap: 9px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -1958,17 +2027,22 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   font-style: normal;
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-2);
+  background: #ffffff;
+  border: 1px solid var(--border-solid);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-  min-width: 34px;
-  text-align: right;
+  min-width: 42px;
+  text-align: center;
 }
 
 .health-bar-track {
   width: 100%;
-  height: 4px;
+  height: 5px;
   border-radius: 999px;
-  background: #edf2ef;
+  background: #e6ede9;
   overflow: hidden;
 }
 
@@ -1979,8 +2053,52 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
 }
 
 .health-empty {
+  text-align: center;
+  padding: 16px;
   font-size: 0.82rem;
   color: var(--muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+}
+
+.health-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.health-foot-stat {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.health-foot-stat span {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.health-foot-stat strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.health-foot-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-solid);
 }
 
 /* ================================
@@ -3416,10 +3534,6 @@ select {
     gap: 16px;
   }
 
-  .health-donut {
-    min-height: 210px;
-  }
-
   .campaign-head,
   .tracking-heading,
   .monitor-intro {
@@ -3584,12 +3698,12 @@ select {
   }
 
   .performance-chart {
-    height: 220px;
-    padding: 10px 0 28px 34px;
+    height: 228px;
+    padding: 24px 0 28px 34px;
   }
 
   .chart-grid {
-    inset: 10px 0 28px 34px;
+    inset: 24px 0 28px 34px;
   }
 
   .chart-grid-line span {
@@ -3635,15 +3749,29 @@ select {
   }
 
   .health-donut {
-    flex-direction: column;
-    gap: 16px;
-    min-height: 0;
-    padding-top: 6px;
+    gap: 14px;
   }
 
-  .health-legend {
-    width: 100%;
-    max-width: none;
+  .donut {
+    width: 152px;
+    height: 152px;
+    flex-basis: 152px;
+  }
+
+  .donut-center {
+    inset: 29px;
+  }
+
+  .donut-center strong {
+    font-size: 1.6rem;
+  }
+
+  .health-footer {
+    gap: 8px;
+  }
+
+  .health-foot-stat {
+    padding: 6px 8px;
   }
 
   .form-section {

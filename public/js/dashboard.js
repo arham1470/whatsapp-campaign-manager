@@ -29,8 +29,11 @@
     dashFailureRate: $('dashFailureRate'),
     performanceChart: $('performanceChart'),
     performanceLegend: $('performanceLegend'),
+    healthBadge: $('healthBadge'),
     healthDonut: $('healthDonut'),
     healthLegend: $('healthLegend'),
+    healthCompletionRate: $('healthCompletionRate'),
+    healthActiveNow: $('healthActiveNow'),
     recentCampaignsBody: $('recentCampaignsBody'),
   };
 
@@ -185,45 +188,76 @@
   }
 
   function renderHealth() {
-    const colors = {
-      completed: '#10b981',
-      running: '#2563eb',
-      paused: '#f59e0b',
-      draft: '#94a3b8',
-      stopped: '#f43f5e',
+    const palette = {
+      completed: { solid: '#10b981', light: '#34d399', dark: '#059669' },
+      running: { solid: '#2563eb', light: '#60a5fa', dark: '#1d4ed8' },
+      paused: { solid: '#f59e0b', light: '#fbbf24', dark: '#d97706' },
+      draft: { solid: '#94a3b8', light: '#cbd5e1', dark: '#64748b' },
+      stopped: { solid: '#f43f5e', light: '#fb7185', dark: '#e11d48' },
     };
     const counts = campaigns.reduce((map, c) => {
       map[c.status] = (map[c.status] || 0) + 1;
       return map;
     }, {});
     const total = campaigns.length;
-    const radius = 62;
+    const completedCount = counts.completed || 0;
+    const runningCount = counts.running || 0;
+    const stoppedCount = counts.stopped || 0;
+    const completionPct = pct(completedCount, total);
+
+    if (els.healthCompletionRate) els.healthCompletionRate.textContent = completionPct;
+    if (els.healthActiveNow) els.healthActiveNow.textContent = number(runningCount);
+    if (els.healthBadge) {
+      if (!total) {
+        els.healthBadge.textContent = 'No data';
+        els.healthBadge.className = 'health-pill';
+      } else if (runningCount > 0) {
+        els.healthBadge.textContent = `${number(runningCount)} active`;
+        els.healthBadge.className = 'health-pill is-running';
+      } else if (stoppedCount > completedCount) {
+        els.healthBadge.textContent = 'Needs review';
+        els.healthBadge.className = 'health-pill is-warn';
+      } else {
+        els.healthBadge.textContent = 'Healthy';
+        els.healthBadge.className = 'health-pill is-healthy';
+      }
+    }
+
+    const radius = 64;
     const circumference = 2 * Math.PI * radius;
     let offset = 0;
     const entries = Object.entries(counts);
-    const gap = entries.length > 1 ? 4 : 0;
+    const gap = entries.length > 1 ? 6 : 0;
+
+    const gradDefs = Object.entries(palette)
+      .map(
+        ([status, c]) =>
+          `<linearGradient id="health-grad-${status}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c.light}"/><stop offset="100%" stop-color="${c.dark}"/></linearGradient>`
+      )
+      .join('');
 
     const segments = total
       ? entries
           .map(([status, count]) => {
             const segLen = (count / total) * circumference;
-            const drawLen = Math.max(2, segLen - gap);
+            const drawLen = Math.max(4, segLen - gap);
             const dashOffset = -offset;
             offset += segLen;
-            return `<circle class="donut-segment" cx="84" cy="84" r="${radius}" fill="none" stroke="${colors[status] || '#64748b'}" stroke-width="16" stroke-dasharray="${drawLen} ${circumference - drawLen}" stroke-dashoffset="${dashOffset}" stroke-linecap="butt" data-status="${escapeHtml(status)}" />`;
+            const stroke = palette[status] ? `url(#health-grad-${status})` : '#64748b';
+            return `<circle class="donut-segment" cx="88" cy="88" r="${radius}" fill="none" stroke="${stroke}" stroke-width="15" stroke-dasharray="${drawLen} ${circumference - drawLen}" stroke-dashoffset="${dashOffset}" stroke-linecap="round" data-status="${escapeHtml(status)}" />`;
           })
           .join('')
       : '';
 
     const donut = els.healthDonut.querySelector('.donut');
     donut.style.background = 'none';
-    donut.innerHTML = `<svg class="donut-svg" viewBox="0 0 168 168" aria-hidden="true"><circle class="donut-track" cx="84" cy="84" r="${radius}" fill="none" stroke="#eef3f1" stroke-width="16" />${segments}</svg><div class="donut-center"><strong>${number(total)}</strong><span>${total === 1 ? 'campaign' : 'campaigns'}</span></div>`;
+    donut.innerHTML = `<svg class="donut-svg" viewBox="0 0 176 176" aria-hidden="true"><defs>${gradDefs}</defs><circle class="donut-orbit" cx="88" cy="88" r="78" fill="none" stroke="rgba(15, 31, 25, 0.08)" stroke-width="1.25" stroke-dasharray="2 6" /><circle class="donut-track" cx="88" cy="88" r="${radius}" fill="none" stroke="#eef3f1" stroke-width="15" />${segments}</svg><div class="donut-center"><strong>${number(total)}</strong><span>${total === 1 ? 'campaign' : 'campaigns'}</span></div>`;
 
     els.healthLegend.innerHTML = total
       ? entries
           .map(([status, count]) => {
             const share = Math.round((count / total) * 100);
-            const color = colors[status] || '#64748b';
+            const color = (palette[status] && palette[status].solid) || '#64748b';
             return `<div class="health-row" data-status="${escapeHtml(status)}" tabindex="0"><div class="health-row-main"><i style="background:${color}"></i><span>${escapeHtml(status)}</span><strong>${number(count)}</strong><em>${share}%</em></div><div class="health-bar-track"><div class="health-bar-fill" style="width:${share}%;background:${color}"></div></div></div>`;
           })
           .join('')
