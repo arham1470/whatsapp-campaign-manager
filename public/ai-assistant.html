@@ -106,19 +106,29 @@
               </div>
             </div>
             <div class="ai-header-controls">
-              <label class="ai-status-toggle" for="masterAutoReplyToggle">
-                <input id="masterAutoReplyToggle" type="checkbox" />
-                <span id="masterAutoReplyLabel">Auto-Reply OFF</span>
+              <label id="masterAutoReplyCard" class="ai-status-toggle" for="masterAutoReplyToggle">
+                <input id="masterAutoReplyToggle" class="ai-status-checkbox" type="checkbox" role="switch" />
+                <span class="ai-toggle-dot" aria-hidden="true"></span>
+                <span class="ai-toggle-copy">
+                  <span class="ai-toggle-kicker">AI Auto-Reply</span>
+                  <strong id="masterAutoReplyLabel">Inactive · OFF</strong>
+                </span>
+                <span class="ai-toggle-switch" aria-hidden="true">
+                  <span class="ai-toggle-thumb"></span>
+                </span>
               </label>
             </div>
           </div>
 
           <div class="ai-tabs" role="tablist">
-            <button class="ai-tab-btn is-active" type="button" data-tab="courses">
-              Available Courses <span id="openCoursesBadge" class="ai-tab-badge">0 open</span>
+            <button class="ai-tab-btn is-active" type="button" data-tab="summary">
+              Lead Summary <span id="summaryCountBadge" class="ai-tab-badge">0</span>
             </button>
             <button class="ai-tab-btn" type="button" data-tab="inbox">
               Live AI Inbox <span id="inboxAlertBadge" class="ai-tab-badge">0</span>
+            </button>
+            <button class="ai-tab-btn" type="button" data-tab="courses">
+              Available Courses <span id="openCoursesBadge" class="ai-tab-badge">0 open</span>
             </button>
             <button class="ai-tab-btn" type="button" data-tab="simulator">
               Test Simulator
@@ -128,8 +138,53 @@
             </button>
           </div>
 
+          <!-- TAB 0: LEAD SUMMARY TABLE -->
+          <div id="tab-summary" class="ai-tab-panel">
+            <article class="card recent-card">
+              <div class="card-heading">
+                <div>
+                  <h3>WhatsApp Bot Lead Summary</h3>
+                  <p>Quick overview of who contacted, bot reply status, short chat summary, and current condition.</p>
+                </div>
+                <div class="library-item-actions">
+                  <a id="exportSummaryPdfBtn" class="btn btn-secondary btn-sm" href="/api/ai/conversations/export-pdf">Export PDF</a>
+                </div>
+              </div>
+              <div class="filter-bar">
+                <div class="search-box">
+                  <svg><use href="#i-search"/></svg>
+                  <input id="summarySearchInput" type="search" placeholder="Search name, phone, course, or summary..." />
+                </div>
+                <select id="summaryConditionFilter" aria-label="Filter by condition">
+                  <option value="all">All conditions</option>
+                  <option value="needs_human">Needs Human</option>
+                  <option value="ready_to_register">Ready to Register</option>
+                  <option value="interested">Interested</option>
+                  <option value="inquiring">Inquiring</option>
+                  <option value="paused">AI Paused</option>
+                  <option value="dismissed">Dismissed</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Course</th>
+                      <th>Chat Summary</th>
+                      <th>Bot Reply</th>
+                      <th>Condition</th>
+                      <th class="actions-col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="aiSummaryTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
           <!-- TAB 1: PLAIN-TEXT COURSES -->
-          <div id="tab-courses" class="ai-tab-panel">
+          <div id="tab-courses" class="ai-tab-panel" hidden>
             <div class="library-layout">
               <article class="card library-editor-card">
                 <div class="card-heading">
@@ -217,6 +272,7 @@
                       <div id="threadMeta" class="library-tags"></div>
                     </div>
                     <div class="library-item-actions">
+                      <button id="resolveChatBtn" class="btn btn-primary btn-sm" type="button" hidden>Mark Handled</button>
                       <button id="togglePauseChatBtn" class="btn btn-secondary btn-sm" type="button">Pause AI</button>
                       <button id="deleteChatBtn" class="icon-btn danger-icon" type="button" title="Delete conversation"><svg><use href="#i-trash"/></svg></button>
                     </div>

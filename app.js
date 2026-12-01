@@ -35,8 +35,11 @@ const {
   deleteCourse,
   listConversations,
   deleteConversation,
+  isChatPaused,
+  conversationsToCsv,
 } = require('./lib/aiStore');
 const { generateAmbassadorReply } = require('./lib/aiResponder');
+const { generateLeadsPdfBuffer } = require('./lib/pdfReport');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -605,6 +608,66 @@ app.get('/api/ai/conversations', (_req, res) => {
   res.json({ conversations: listConversations() });
 });
 
+app.get('/api/ai/conversations/export', (_req, res) => {
+  const csv = conversationsToCsv(listConversations());
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="ai-leads-summary.csv"');
+  res.send(csv);
+});
+
+app.get('/api/ai/conversations/export-pdf', async (req, res) => {
+  try {
+    const query = String(req.query.q || '').trim().toLowerCase();
+    const condition = String(req.query.condition || 'all').trim();
+
+    let items = listConversations();
+    items = items.filter((c) => {
+      const paused = isChatPaused(c);
+      if (condition === 'needs_human' && !c.needsHuman) return false;
+      if (condition === 'paused' && !paused) return false;
+      if (
+        condition !== 'all' &&
+        condition !== 'needs_human' &&
+        condition !== 'paused' &&
+        (c.leadStage || 'new') !== condition
+      ) {
+        return false;
+      }
+      if (!query) return true;
+      const lastUser = [...(c.messages || [])].reverse().find((m) => m.role === 'user');
+      const hay = [
+        c.name,
+        c.phone,
+        c.interestedCourse,
+        c.summary || lastUser?.text || '',
+        c.needsHumanReason,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(query);
+    });
+
+    const filterParts = [];
+    if (condition !== 'all') filterParts.push(`Condition: ${condition}`);
+    if (query) filterParts.push(`Search: "${req.query.q}"`);
+    const filterLabel = filterParts.length ? filterParts.join(' · ') : 'All Inquiries';
+
+    const pdfBuffer = await generateLeadsPdfBuffer({
+      conversations: items,
+      pupBrowser: waService.client?.pupBrowser || null,
+      filterLabel,
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="ai-leads-summary-a4.pdf"');
+    res.send(pdfBuffer);
+  } catch (err) {
+    console.error('Failed to generate A4 PDF report:', err);
+    res.status(500).json({ error: err.message || 'Failed to generate PDF report.' });
+  }
+});
+
 app.post('/api/ai/conversations/:chatId/pause', (req, res) => {
   const conversation = waService.pauseChatAi(decodeURIComponent(req.params.chatId));
   res.json({ conversation });
@@ -612,6 +675,11 @@ app.post('/api/ai/conversations/:chatId/pause', (req, res) => {
 
 app.post('/api/ai/conversations/:chatId/resume', (req, res) => {
   const conversation = waService.resumeChatAi(decodeURIComponent(req.params.chatId));
+  res.json({ conversation });
+});
+
+app.post('/api/ai/conversations/:chatId/resolve', (req, res) => {
+  const conversation = waService.resolveChatNeedsHuman(decodeURIComponent(req.params.chatId));
   res.json({ conversation });
 });
 

@@ -104,6 +104,55 @@ window.WAManager = (() => {
     return `<span class="badge badge-${escapeHtml(status)}">${escapeHtml(status)}</span>`;
   }
 
+  function isConversationPaused(convo) {
+    if (!convo) return false;
+    if (convo.aiPaused) return true;
+    if (convo.aiPausedUntil) {
+      const t = new Date(convo.aiPausedUntil).getTime();
+      if (!Number.isNaN(t) && t > Date.now()) return true;
+    }
+    return false;
+  }
+
+  function sortConversationsByPriority(list) {
+    const rank = (c) => {
+      if (c.needsHuman) return 0;
+      if (c.leadStage === 'ready_to_register') return 1;
+      if (c.leadStage === 'interested') return 2;
+      return 3;
+    };
+    return (list || []).slice().sort((a, b) => {
+      const rDiff = rank(a) - rank(b);
+      if (rDiff !== 0) return rDiff;
+      return new Date(b.lastMessageAt || b.updatedAt || 0) - new Date(a.lastMessageAt || a.updatedAt || 0);
+    });
+  }
+
+  function getConversationSummary(convo) {
+    if (convo?.summary && convo.summary.trim()) return convo.summary.trim();
+    const lastUser = [...(convo?.messages || [])].reverse().find((m) => m.role === 'user');
+    return lastUser ? lastUser.text : 'No messages yet';
+  }
+
+  function getConditionBadge(convo) {
+    const labels = {
+      needs_human: 'Needs human',
+      ready_to_register: 'Ready to register',
+      interested: 'Interested',
+      inquiring: 'Inquiring',
+      new: 'New',
+      dismissed: 'Dismissed',
+    };
+    const key = convo?.needsHuman ? 'needs_human' : convo?.leadStage || 'new';
+    const label = labels[key] || key;
+    const pausedHtml = isConversationPaused(convo) ? ' <span class="tag-pill">AI Paused</span>' : '';
+    const reasonHtml =
+      convo?.needsHuman && convo?.needsHumanReason
+        ? `<div class="subtle" style="font-size:0.74rem;color:#b45309;margin-top:3px;">${escapeHtml(convo.needsHumanReason)}</div>`
+        : '';
+    return `<span class="badge badge-${escapeHtml(key)}">${escapeHtml(label)}</span>${pausedHtml}${reasonHtml}`;
+  }
+
   function campaignRow(c, compact = false) {
     const detailsHref = `/monitor?campaign=${encodeURIComponent(c.id)}`;
     const iconTone = c.status ? ` is-${escapeHtml(c.status)}` : '';
@@ -363,6 +412,10 @@ window.WAManager = (() => {
     formatBytes,
     iconUse,
     badge,
+    isConversationPaused,
+    sortConversationsByPriority,
+    getConversationSummary,
+    getConditionBadge,
     campaignRow,
     initShared,
   };

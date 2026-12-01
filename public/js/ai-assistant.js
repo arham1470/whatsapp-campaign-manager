@@ -7,6 +7,10 @@
     showToast,
     askConfirmation,
     badge,
+    isConversationPaused,
+    sortConversationsByPriority,
+    getConversationSummary,
+    getConditionBadge,
     initShared,
   } = window.WAManager;
 
@@ -50,30 +54,33 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
   };
 
   // --- Tabs ---
-  document.querySelectorAll('.ai-tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.tab;
-      document.querySelectorAll('.ai-tab-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
-      document.querySelectorAll('.ai-tab-panel').forEach((panel) => {
-        panel.hidden = panel.id !== `tab-${target}`;
-      });
+  function switchTab(target) {
+    document.querySelectorAll('.ai-tab-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === target));
+    document.querySelectorAll('.ai-tab-panel').forEach((panel) => {
+      panel.hidden = panel.id !== `tab-${target}`;
     });
+  }
+
+  document.querySelectorAll('.ai-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
   // --- Master Auto-Reply Switch ---
+  const masterCard = $('masterAutoReplyCard');
   const masterToggle = $('masterAutoReplyToggle');
   const masterLabel = $('masterAutoReplyLabel');
 
   function renderMasterSwitch() {
     const enabled = Boolean(state.config?.enabled);
     masterToggle.checked = enabled;
-    masterLabel.textContent = enabled ? 'Auto-Reply ON' : 'Auto-Reply OFF';
+    if (masterCard) masterCard.classList.toggle('is-enabled', enabled);
+    masterLabel.textContent = enabled ? 'Active · ON' : 'Inactive · OFF';
   }
 
   masterToggle.addEventListener('change', async () => {
     const wantEnabled = masterToggle.checked;
     if (wantEnabled && !state.config?.hasApiKey) {
-      masterToggle.checked = false;
+      renderMasterSwitch();
       showToast('Add and save your AI API key in "AI API & Prompt Settings" first.', 'error');
       return;
     }
@@ -87,7 +94,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       renderMasterSwitch();
       showToast(wantEnabled ? 'AI Auto-Reply is now ON.' : 'AI Auto-Reply turned OFF.');
     } catch (err) {
-      masterToggle.checked = !wantEnabled;
+      renderMasterSwitch();
       showToast(err.message, 'error');
     }
   });
@@ -276,6 +283,153 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     }
   });
 
+  // --- Lead Summary Table Tab ---
+  const summaryEls = {
+    countBadge: $('summaryCountBadge'),
+    searchInput: $('summarySearchInput'),
+    conditionFilter: $('summaryConditionFilter'),
+    exportPdfBtn: $('exportSummaryPdfBtn'),
+    tableBody: $('aiSummaryTableBody'),
+  };
+
+  function updateSummaryExportHref() {
+    if (!summaryEls.exportPdfBtn) return;
+    const params = new URLSearchParams();
+    const q = summaryEls.searchInput.value.trim();
+    const condition = summaryEls.conditionFilter.value;
+    if (q) params.set('q', q);
+    if (condition && condition !== 'all') params.set('condition', condition);
+    const qs = params.toString();
+    summaryEls.exportPdfBtn.href = qs
+      ? `/api/ai/conversations/export-pdf?${qs}`
+      : '/api/ai/conversations/export-pdf';
+  }
+
+  function renderSummaryTable() {
+    updateSummaryExportHref();
+    summaryEls.countBadge.textContent = String(state.conversations.length);
+    const query = summaryEls.searchInput.value.trim().toLowerCase();
+    const filter = summaryEls.conditionFilter.value;
+
+    const filtered = sortConversationsByPriority(state.conversations).filter((c) => {
+      const paused = isConversationPaused(c);
+      if (filter === 'needs_human' && !c.needsHuman) return false;
+      if (filter === 'paused' && !paused) return false;
+      if (
+        filter !== 'all' &&
+        filter !== 'needs_human' &&
+        filter !== 'paused' &&
+        (c.leadStage || 'new') !== filter
+      ) {
+        return false;
+      }
+      if (!query) return true;
+      const hay = [
+        c.name,
+        c.phone,
+        c.interestedCourse,
+        getConversationSummary(c),
+        c.needsHumanReason,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(query);
+    });
+
+    if (!filtered.length) {
+      summaryEls.tableBody.innerHTML = state.conversations.length
+        ? '<tr class="empty-row"><td colspan="6">No student conversations match your filter.</td></tr>'
+        : '<tr class="empty-row"><td colspan="6">No WhatsApp inquiries yet. Incoming student messages and bot replies will appear here automatically.</td></tr>';
+      return;
+    }
+
+    summaryEls.tableBody.innerHTML = filtered
+      .map((c) => {
+        const paused = isConversationPaused(c);
+        const msgCount = (c.messages || []).length;
+        const summaryText = getConversationSummary(c);
+        const botReplyText = c.lastAiReplyAt
+          ? formatTime(c.lastAiReplyAt)
+          : 'Waiting / No AI reply';
+        const campaignTag = c.campaignContext
+          ? '<span class="tag-pill" style="margin-left:4px;">Campaign</span>'
+          : '';
+        const resolveBtn = c.needsHuman
+          ? `<button class="btn btn-primary btn-sm" type="button" data-summary-action="resolve" data-chat-id="${escapeHtml(c.chatId)}">Mark handled</button>`
+          : '';
+        const pauseBtnLabel = paused ? 'Resume' : 'Pause';
+
+        return `
+          <tr>
+            <td>
+              <div><strong>${escapeHtml(c.name || c.phone || c.chatId)}</strong>${campaignTag}</div>
+              <div class="subtle" style="font-size:0.78rem;">+${escapeHtml(c.phone || '')}</div>
+            </td>
+            <td>${escapeHtml(c.interestedCourse || 'General')}</td>
+            <td style="max-width:320px;">
+              <div style="font-size:0.84rem;color:var(--text-2);line-height:1.4;">${escapeHtml(summaryText)}</div>
+              <div class="subtle" style="font-size:0.73rem;margin-top:2px;">${msgCount} message${msgCount === 1 ? '' : 's'}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(botReplyText)}</div>
+              <div class="subtle" style="font-size:0.73rem;">Active ${formatTime(c.lastMessageAt)}</div>
+            </td>
+            <td>${getConditionBadge(c)}</td>
+            <td class="actions-col">
+              <div class="library-item-actions" style="justify-content:flex-end;">
+                ${resolveBtn}
+                <button class="btn btn-secondary btn-sm" type="button" data-summary-action="open" data-chat-id="${escapeHtml(c.chatId)}">View chat</button>
+                <button class="btn btn-secondary btn-sm" type="button" data-summary-action="toggle-pause" data-chat-id="${escapeHtml(c.chatId)}">${pauseBtnLabel}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
+  summaryEls.searchInput.addEventListener('input', renderSummaryTable);
+  summaryEls.conditionFilter.addEventListener('change', renderSummaryTable);
+
+  summaryEls.tableBody.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-summary-action]');
+    if (!btn) return;
+    const chatId = btn.dataset.chatId;
+    const action = btn.dataset.summaryAction;
+    const convo = state.conversations.find((c) => c.chatId === chatId);
+    if (!convo) return;
+
+    if (action === 'open') {
+      state.selectedChatId = chatId;
+      renderInboxList();
+      renderSelectedThread();
+      switchTab('inbox');
+    } else if (action === 'resolve') {
+      try {
+        const res = await apiJson(`/api/ai/conversations/${encodeURIComponent(chatId)}/resolve`, {
+          method: 'POST',
+        });
+        upsertLocalConvo(res.conversation);
+        showToast('Marked as handled.');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    } else if (action === 'toggle-pause') {
+      const paused = isConversationPaused(convo);
+      const endpoint = paused ? 'resume' : 'pause';
+      try {
+        const res = await apiJson(`/api/ai/conversations/${encodeURIComponent(chatId)}/${endpoint}`, {
+          method: 'POST',
+        });
+        upsertLocalConvo(res.conversation);
+        showToast(paused ? 'AI resumed for this student.' : 'AI paused for this student.');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+  });
+
   // --- Live Inbox Tab ---
   const inboxEls = {
     list: $('inboxList'),
@@ -286,22 +440,13 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     threadMeta: $('threadMeta'),
     threadAlertNote: $('threadAlertNote'),
     threadMessages: $('threadMessages'),
+    resolveChatBtn: $('resolveChatBtn'),
     togglePauseBtn: $('togglePauseChatBtn'),
     deleteChatBtn: $('deleteChatBtn'),
     manualReplyForm: $('manualReplyForm'),
     manualReplyInput: $('manualReplyInput'),
     manualReplyBtn: $('manualReplyBtn'),
   };
-
-  function isConvoPaused(convo) {
-    if (!convo) return false;
-    if (convo.aiPaused) return true;
-    if (convo.aiPausedUntil) {
-      const t = new Date(convo.aiPausedUntil).getTime();
-      if (!Number.isNaN(t) && t > Date.now()) return true;
-    }
-    return false;
-  }
 
   function renderInboxList() {
     const alertCount = state.conversations.filter((c) => c.needsHuman).length;
@@ -313,12 +458,12 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       return;
     }
 
-    inboxEls.list.innerHTML = state.conversations
+    inboxEls.list.innerHTML = sortConversationsByPriority(state.conversations)
       .map((c) => {
         const lastMsg = c.messages?.[c.messages.length - 1];
         const preview = lastMsg ? lastMsg.text : 'No messages';
         const selected = state.selectedChatId === c.chatId ? 'is-selected' : '';
-        const paused = isConvoPaused(c);
+        const paused = isConversationPaused(c);
         return `
           <button class="ai-chat-row ${selected}" type="button" data-chat-id="${escapeHtml(c.chatId)}">
             <div class="ai-chat-row-top">
@@ -347,10 +492,11 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     inboxEls.emptyState.hidden = true;
     inboxEls.threadWrap.hidden = false;
 
-    const paused = isConvoPaused(convo);
+    const paused = isConversationPaused(convo);
     inboxEls.threadTitle.textContent = convo.name ? `${convo.name} (+${convo.phone})` : `+${convo.phone}`;
     inboxEls.threadMeta.innerHTML = [
       badge(convo.leadStage || 'new'),
+      convo.interestedCourse ? `<span class="tag-pill">${escapeHtml(convo.interestedCourse)}</span>` : '',
       paused ? '<span class="tag-pill">AI Paused</span>' : '<span class="tag-pill">AI Active</span>',
       convo.campaignContext ? `<span class="tag-pill">Replied to Campaign</span>` : '',
     ]
@@ -360,8 +506,10 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     if (convo.needsHuman) {
       inboxEls.threadAlertNote.textContent = `Staff attention suggested: ${convo.needsHumanReason || 'Student requested registration or confirmation'}`;
       inboxEls.threadAlertNote.hidden = false;
+      inboxEls.resolveChatBtn.hidden = false;
     } else {
       inboxEls.threadAlertNote.hidden = true;
+      inboxEls.resolveChatBtn.hidden = true;
     }
 
     inboxEls.togglePauseBtn.textContent = paused ? 'Resume AI' : 'Pause AI';
@@ -384,6 +532,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
   async function loadConversations() {
     const res = await apiJson('/api/ai/conversations');
     state.conversations = res.conversations || [];
+    renderSummaryTable();
     renderInboxList();
     renderSelectedThread();
   }
@@ -396,10 +545,24 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     renderSelectedThread();
   });
 
+  inboxEls.resolveChatBtn.addEventListener('click', async () => {
+    const convo = state.conversations.find((c) => c.chatId === state.selectedChatId);
+    if (!convo) return;
+    try {
+      const res = await apiJson(`/api/ai/conversations/${encodeURIComponent(convo.chatId)}/resolve`, {
+        method: 'POST',
+      });
+      upsertLocalConvo(res.conversation);
+      showToast('Marked as handled.');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
   inboxEls.togglePauseBtn.addEventListener('click', async () => {
     const convo = state.conversations.find((c) => c.chatId === state.selectedChatId);
     if (!convo) return;
-    const paused = isConvoPaused(convo);
+    const paused = isConversationPaused(convo);
     const endpoint = paused ? 'resume' : 'pause';
     try {
       const res = await apiJson(`/api/ai/conversations/${encodeURIComponent(convo.chatId)}/${endpoint}`, {
@@ -458,6 +621,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     state.conversations.sort(
       (a, b) => new Date(b.lastMessageAt || 0) - new Date(a.lastMessageAt || 0)
     );
+    renderSummaryTable();
     renderInboxList();
     renderSelectedThread();
   }
@@ -658,6 +822,17 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
 
     try {
       await Promise.all([loadConfigAndPrompt(), loadCourses(), loadConversations()]);
+      const params = new URLSearchParams(window.location.search);
+      const chatParam = params.get('chat');
+      const tabParam = params.get('tab');
+      if (chatParam) {
+        state.selectedChatId = chatParam;
+        renderInboxList();
+        renderSelectedThread();
+        switchTab(tabParam || 'inbox');
+      } else if (tabParam) {
+        switchTab(tabParam);
+      }
     } catch (err) {
       showToast(`Could not load AI Ambassador data: ${err.message}`, 'error');
     }

@@ -369,6 +369,34 @@
             </article>
           </div>
 
+          <article class="card recent-card" style="margin-bottom:18px;">
+            <div class="card-heading">
+              <div>
+                <h3>AI Bot Reply Summary <span id="dashAiAlertBadge" class="ai-tab-badge is-alert" hidden>0 need human</span></h3>
+                <p>Latest students who contacted WhatsApp, short chat summary, and current condition</p>
+              </div>
+              <div class="library-item-actions">
+                <a class="btn btn-secondary btn-sm" href="/api/ai/conversations/export-pdf">Export PDF</a>
+                <a class="text-btn" href="/ai">View all <svg><use href="#i-arrow-right"/></svg></a>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Chat Summary</th>
+                    <th>Bot Reply</th>
+                    <th>Condition</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashAiSummaryBody"></tbody>
+              </table>
+            </div>
+          </article>
+
           <article class="card recent-card">
             <div class="card-heading">
               <div>

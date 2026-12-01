@@ -5,10 +5,14 @@
     number,
     pct,
     formatDate,
+    formatTime,
     successfulCount,
     deliveredCount,
     apiJson,
     showToast,
+    sortConversationsByPriority,
+    getConversationSummary,
+    getConditionBadge,
     campaignRow,
     initShared,
   } = window.WAManager;
@@ -53,10 +57,13 @@
     healthLegend: $('healthLegend'),
     healthCompletionRate: $('healthCompletionRate'),
     healthActiveNow: $('healthActiveNow'),
+    dashAiAlertBadge: $('dashAiAlertBadge'),
+    dashAiSummaryBody: $('dashAiSummaryBody'),
     recentCampaignsBody: $('recentCampaignsBody'),
   };
 
   let campaigns = [];
+  let aiConversations = [];
   const visibleSeries = new Set(['sent', 'delivered', 'read', 'failed']);
   let hoveredSeries = null;
   const mobileChartQuery = window.matchMedia('(max-width: 780px)');
@@ -310,6 +317,58 @@
       : '<tr class="empty-row"><td colspan="7">No campaigns yet. Create one to see activity here.</td></tr>';
   }
 
+  function renderAiSummary() {
+    if (!els.dashAiSummaryBody) return;
+    const needsCount = aiConversations.filter((c) => c.needsHuman).length;
+    if (els.dashAiAlertBadge) {
+      els.dashAiAlertBadge.textContent = `${needsCount} need human`;
+      els.dashAiAlertBadge.hidden = needsCount === 0;
+    }
+
+    const topLeads = sortConversationsByPriority(aiConversations).slice(0, 8);
+    if (!topLeads.length) {
+      els.dashAiSummaryBody.innerHTML =
+        '<tr class="empty-row"><td colspan="6">No AI WhatsApp chats yet. Incoming student messages and bot replies will show here.</td></tr>';
+      return;
+    }
+
+    els.dashAiSummaryBody.innerHTML = topLeads
+      .map((c) => {
+        const msgCount = (c.messages || []).length;
+        const summaryText = getConversationSummary(c);
+        const replyText = c.lastAiReplyAt ? formatTime(c.lastAiReplyAt) : 'Waiting';
+        const openHref = `/ai?tab=inbox&chat=${encodeURIComponent(c.chatId)}`;
+        const resolveBtn = c.needsHuman
+          ? `<button class="btn btn-primary btn-sm" type="button" data-dash-resolve="${escapeHtml(c.chatId)}">Mark handled</button>`
+          : '';
+        return `
+          <tr>
+            <td>
+              <div><strong>${escapeHtml(c.name || c.phone || c.chatId)}</strong></div>
+              <div class="subtle" style="font-size:0.78rem;">+${escapeHtml(c.phone || '')}</div>
+            </td>
+            <td>${escapeHtml(c.interestedCourse || 'General')}</td>
+            <td style="max-width:300px;">
+              <div style="font-size:0.84rem;color:var(--text-2);line-height:1.4;">${escapeHtml(summaryText)}</div>
+              <div class="subtle" style="font-size:0.73rem;margin-top:2px;">${msgCount} message${msgCount === 1 ? '' : 's'}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(replyText)}</div>
+              <div class="subtle" style="font-size:0.73rem;">Active ${formatTime(c.lastMessageAt)}</div>
+            </td>
+            <td>${getConditionBadge(c)}</td>
+            <td class="actions-col">
+              <div class="library-item-actions" style="justify-content:flex-end;">
+                ${resolveBtn}
+                <a class="table-action" href="${openHref}"><span>Open chat</span></a>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  }
+
   function renderDashboard() {
     const totals = aggregateStats();
     const sent = successfulCount(totals);
@@ -366,6 +425,33 @@
     renderDashboard();
   }
 
+  async function loadAiConversations() {
+    const data = await apiJson('/api/ai/conversations');
+    aiConversations = data.conversations || [];
+    renderAiSummary();
+  }
+
+  if (els.dashAiSummaryBody) {
+    els.dashAiSummaryBody.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-dash-resolve]');
+      if (!btn) return;
+      const chatId = btn.dataset.dashResolve;
+      btn.disabled = true;
+      try {
+        const res = await apiJson(`/api/ai/conversations/${encodeURIComponent(chatId)}/resolve`, {
+          method: 'POST',
+        });
+        const idx = aiConversations.findIndex((c) => c.chatId === chatId);
+        if (idx >= 0) aiConversations[idx] = res.conversation;
+        renderAiSummary();
+        showToast('Marked as handled.');
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.disabled = false;
+      }
+    });
+  }
+
   (async function init() {
     bindChartLegend();
     if (mobileChartQuery.addEventListener) {
@@ -374,6 +460,7 @@
       mobileChartQuery.addListener(() => renderPerformanceChart());
     }
     renderDashboard();
+    renderAiSummary();
     els.recentCampaignsBody.innerHTML = '<tr class="empty-row"><td colspan="7">Loading campaigns…</td></tr>';
 
     await initShared({
@@ -386,12 +473,19 @@
       onCampaignDeleted() {
         loadCampaigns().catch((err) => showToast(err.message, 'error'));
       },
+      onAiConversation(payload) {
+        if (!payload?.conversation) return;
+        const idx = aiConversations.findIndex((c) => c.chatId === payload.conversation.chatId);
+        if (idx >= 0) aiConversations[idx] = payload.conversation;
+        else aiConversations.unshift(payload.conversation);
+        renderAiSummary();
+      },
     });
 
     try {
-      await loadCampaigns();
+      await Promise.all([loadCampaigns(), loadAiConversations()]);
     } catch (err) {
-      showToast(`Could not load campaigns: ${err.message}`, 'error');
+      showToast(`Could not load dashboard data: ${err.message}`, 'error');
     }
   })();
 })();
