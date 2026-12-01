@@ -27,6 +27,12 @@
     dashReadRate: $('dashReadRate'),
     dashFailed: $('dashFailed'),
     dashFailureRate: $('dashFailureRate'),
+    dashCampaignMeter: $('dashCampaignMeter'),
+    dashContactsMeter: $('dashContactsMeter'),
+    dashSentMeter: $('dashSentMeter'),
+    dashDeliveredMeter: $('dashDeliveredMeter'),
+    dashReadMeter: $('dashReadMeter'),
+    dashFailedMeter: $('dashFailedMeter'),
     performanceChart: $('performanceChart'),
     performanceLegend: $('performanceLegend'),
     healthBadge: $('healthBadge'),
@@ -305,6 +311,20 @@
     els.dashReadRate.textContent = `${pct(totals.read, delivered)} read rate`;
     els.dashFailed.textContent = number(totals.failed);
     els.dashFailureRate.textContent = `${pct(totals.failed, totals.completed)} failure rate`;
+
+    const setMeter = (el, part, whole) => {
+      if (!el) return;
+      const ratio = whole > 0 ? Math.min(100, Math.max(part > 0 ? 6 : 0, Math.round((part / whole) * 100))) : 0;
+      el.style.width = `${ratio}%`;
+    };
+
+    const completedCampaigns = campaigns.filter((c) => c.status === 'completed' || c.status === 'running').length;
+    setMeter(els.dashCampaignMeter, completedCampaigns || (campaigns.length ? 1 : 0), campaigns.length);
+    setMeter(els.dashContactsMeter, totals.completed, totals.total);
+    setMeter(els.dashSentMeter, sent, totals.total);
+    setMeter(els.dashDeliveredMeter, delivered, sent);
+    setMeter(els.dashReadMeter, totals.read, delivered);
+    setMeter(els.dashFailedMeter, totals.failed, totals.completed);
 
     renderPerformanceChart();
     renderHealth();

@@ -1267,117 +1267,158 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
 
 .dashboard-kpis .kpi-card {
   --kpi-accent: #059669;
+  --kpi-accent-end: #10b981;
   --kpi-soft: #ecfdf5;
   --kpi-ring: rgba(5, 150, 105, 0.18);
-  --kpi-wash: rgba(5, 150, 105, 0.08);
+  --kpi-wash: rgba(5, 150, 105, 0.085);
   position: relative;
   overflow: hidden;
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  gap: 20px;
-  min-height: 142px;
-  padding: 20px 22px;
-  border-radius: 18px;
+  gap: 16px;
+  min-height: 152px;
+  padding: 20px 22px 18px;
+  border-radius: 20px;
   border: 1px solid var(--border);
   background:
-    radial-gradient(180px 110px at 100% 0%, var(--kpi-wash), transparent 72%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(250, 252, 251, 0.96) 100%);
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(12px);
-  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+    radial-gradient(210px 130px at 96% -8%, var(--kpi-wash), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
 }
 
 .dashboard-kpis .kpi-card:before {
   content: "";
   position: absolute;
-  left: 22px;
-  right: 22px;
+  left: 20px;
+  right: 20px;
   top: 0;
   height: 3px;
   border-radius: 0 0 4px 4px;
-  background: var(--kpi-accent);
-  opacity: 0.6;
-  transition: opacity 0.2s var(--ease), left 0.2s var(--ease), right 0.2s var(--ease);
+  background: linear-gradient(90deg, var(--kpi-accent) 0%, var(--kpi-accent-end) 100%);
+  opacity: 0.72;
+  transition: opacity 0.22s var(--ease), left 0.22s var(--ease), right 0.22s var(--ease);
 }
 
 .dashboard-kpis .kpi-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-hover);
+  box-shadow: var(--shadow-hover), 0 0 0 1px var(--kpi-ring);
 }
 
 .dashboard-kpis .kpi-card:hover:before {
   opacity: 1;
-  left: 14px;
-  right: 14px;
+  left: 12px;
+  right: 12px;
 }
 
 .dashboard-kpis .kpi-card:nth-child(1) {
   --kpi-accent: #059669;
+  --kpi-accent-end: #34d399;
   --kpi-soft: #ecfdf5;
   --kpi-ring: rgba(5, 150, 105, 0.2);
-  --kpi-wash: rgba(5, 150, 105, 0.085);
+  --kpi-wash: rgba(5, 150, 105, 0.09);
 }
 
 .dashboard-kpis .kpi-card:nth-child(2) {
   --kpi-accent: #0d9488;
+  --kpi-accent-end: #2dd4bf;
   --kpi-soft: #f0fdfa;
   --kpi-ring: rgba(13, 148, 136, 0.2);
-  --kpi-wash: rgba(13, 148, 136, 0.085);
+  --kpi-wash: rgba(13, 148, 136, 0.09);
 }
 
 .dashboard-kpis .kpi-card:nth-child(3) {
   --kpi-accent: #2563eb;
+  --kpi-accent-end: #60a5fa;
   --kpi-soft: #eff6ff;
   --kpi-ring: rgba(37, 99, 235, 0.18);
-  --kpi-wash: rgba(37, 99, 235, 0.075);
+  --kpi-wash: rgba(37, 99, 235, 0.08);
 }
 
 .dashboard-kpis .kpi-card:nth-child(4) {
   --kpi-accent: #10b981;
+  --kpi-accent-end: #34d399;
   --kpi-soft: #ecfdf5;
   --kpi-ring: rgba(16, 185, 129, 0.22);
-  --kpi-wash: rgba(16, 185, 129, 0.09);
+  --kpi-wash: rgba(16, 185, 129, 0.1);
 }
 
 .dashboard-kpis .kpi-card:nth-child(5) {
   --kpi-accent: #0891b2;
+  --kpi-accent-end: #22d3ee;
   --kpi-soft: #ecfeff;
   --kpi-ring: rgba(8, 145, 178, 0.2);
-  --kpi-wash: rgba(8, 145, 178, 0.08);
+  --kpi-wash: rgba(8, 145, 178, 0.085);
 }
 
 .dashboard-kpis .kpi-card:nth-child(6) {
-  --kpi-accent: #f43f5e;
+  --kpi-accent: #e11d48;
+  --kpi-accent-end: #fb7185;
   --kpi-soft: #fff1f2;
   --kpi-ring: rgba(244, 63, 94, 0.2);
-  --kpi-wash: rgba(244, 63, 94, 0.08);
+  --kpi-wash: rgba(244, 63, 94, 0.085);
 }
 
 .dashboard-kpis .kpi-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+}
+
+.dashboard-kpis .kpi-title-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.dashboard-kpis .kpi-title-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
 }
 
 .dashboard-kpis .kpi-label {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.dashboard-kpis .kpi-kicker {
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.dashboard-kpis .kpi-tag {
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.64rem;
   font-weight: 600;
-  color: var(--text-2);
-  line-height: 1.3;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--kpi-soft);
+  color: var(--kpi-accent);
+  border: 1px solid var(--kpi-ring);
 }
 
 .dashboard-kpis .kpi-icon {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
   border-radius: 12px;
   background: var(--kpi-soft);
   color: var(--kpi-accent);
-  box-shadow: inset 0 0 0 1px var(--kpi-ring);
-  transition: transform 0.2s var(--ease);
+  box-shadow: inset 0 0 0 1px var(--kpi-ring), 0 6px 14px -6px var(--kpi-ring);
+  transition: transform 0.22s var(--ease);
 }
 
 .dashboard-kpis .kpi-card:hover .kpi-icon {
@@ -1385,9 +1426,9 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
 }
 
 .dashboard-kpis .kpi-icon svg {
-  width: 19px;
-  height: 19px;
-  stroke-width: 1.85;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
 }
 
 .dashboard-kpis .kpi-body {
@@ -1395,11 +1436,11 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px 14px;
+  gap: 8px 12px;
 }
 
 .dashboard-kpis .kpi-card strong {
-  font-size: clamp(1.85rem, 2.3vw, 2.3rem);
+  font-size: clamp(1.9rem, 2.35vw, 2.35rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -1416,9 +1457,9 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   border-radius: 999px;
   background: var(--surface-2);
   border: 1px solid var(--border-solid);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-2);
   line-height: 1.25;
   margin: 0;
   max-width: 100%;
@@ -1450,6 +1491,23 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   background: var(--coral-soft);
   border-color: #fecdd3;
   color: #be123c;
+}
+
+.dashboard-kpis .kpi-meter {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(15, 31, 25, 0.06);
+  overflow: hidden;
+}
+
+.dashboard-kpis .kpi-meter-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--kpi-accent) 0%, var(--kpi-accent-end) 100%);
+  transition: width 0.55s var(--ease);
 }
 
 /* ================================
@@ -3949,6 +4007,11 @@ select {
 
   .dashboard-kpis .kpi-label {
     font-size: 0.78rem;
+  }
+
+  .dashboard-kpis .kpi-kicker,
+  .dashboard-kpis .kpi-tag {
+    display: none;
   }
 
   .dashboard-kpis .kpi-icon {

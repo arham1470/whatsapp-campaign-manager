@@ -133,63 +133,105 @@
           <div class="kpi-grid dashboard-kpis">
             <article class="kpi-card">
               <div class="kpi-head">
-                <span class="kpi-label">Total campaigns</span>
-                <span class="kpi-icon tone-emerald" aria-hidden="true"><svg><use href="#i-campaign"/></svg></span>
+                <div class="kpi-title-group">
+                  <span class="kpi-icon tone-emerald" aria-hidden="true"><svg><use href="#i-campaign"/></svg></span>
+                  <div class="kpi-title-stack">
+                    <span class="kpi-label">Total campaigns</span>
+                    <span class="kpi-kicker">Workspace</span>
+                  </div>
+                </div>
+                <span class="kpi-tag">ALL</span>
               </div>
               <div class="kpi-body">
                 <strong id="dashCampaigns">0</strong>
                 <small id="dashCampaignMeta">No campaigns yet</small>
               </div>
+              <div class="kpi-meter" aria-hidden="true"><span id="dashCampaignMeter" class="kpi-meter-fill"></span></div>
             </article>
             <article class="kpi-card">
               <div class="kpi-head">
-                <span class="kpi-label">Total contacts</span>
-                <span class="kpi-icon tone-teal" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
+                <div class="kpi-title-group">
+                  <span class="kpi-icon tone-teal" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
+                  <div class="kpi-title-stack">
+                    <span class="kpi-label">Total contacts</span>
+                    <span class="kpi-kicker">Audience pool</span>
+                  </div>
+                </div>
+                <span class="kpi-tag">REACH</span>
               </div>
               <div class="kpi-body">
                 <strong id="dashContacts">0</strong>
                 <small>Across all campaigns</small>
               </div>
+              <div class="kpi-meter" aria-hidden="true"><span id="dashContactsMeter" class="kpi-meter-fill"></span></div>
             </article>
             <article class="kpi-card">
               <div class="kpi-head">
-                <span class="kpi-label">Messages sent</span>
-                <span class="kpi-icon tone-blue" aria-hidden="true"><svg><use href="#i-send"/></svg></span>
+                <div class="kpi-title-group">
+                  <span class="kpi-icon tone-blue" aria-hidden="true"><svg><use href="#i-send"/></svg></span>
+                  <div class="kpi-title-stack">
+                    <span class="kpi-label">Messages sent</span>
+                    <span class="kpi-kicker">Dispatched</span>
+                  </div>
+                </div>
+                <span class="kpi-tag">ACK 1+</span>
               </div>
               <div class="kpi-body">
                 <strong id="dashSent">0</strong>
                 <small id="dashSentMeta">0 processed</small>
               </div>
+              <div class="kpi-meter" aria-hidden="true"><span id="dashSentMeter" class="kpi-meter-fill"></span></div>
             </article>
             <article class="kpi-card is-positive">
               <div class="kpi-head">
-                <span class="kpi-label">Delivered</span>
-                <span class="kpi-icon tone-green" aria-hidden="true"><svg><use href="#i-checks"/></svg></span>
+                <div class="kpi-title-group">
+                  <span class="kpi-icon tone-green" aria-hidden="true"><svg><use href="#i-checks"/></svg></span>
+                  <div class="kpi-title-stack">
+                    <span class="kpi-label">Delivered</span>
+                    <span class="kpi-kicker">Reached device</span>
+                  </div>
+                </div>
+                <span class="kpi-tag">ACK 2+</span>
               </div>
               <div class="kpi-body">
                 <strong id="dashDelivered">0</strong>
                 <small id="dashDeliveryRate">0% delivery rate</small>
               </div>
+              <div class="kpi-meter" aria-hidden="true"><span id="dashDeliveredMeter" class="kpi-meter-fill"></span></div>
             </article>
             <article class="kpi-card is-info">
               <div class="kpi-head">
-                <span class="kpi-label">Messages read</span>
-                <span class="kpi-icon tone-cyan" aria-hidden="true"><svg><use href="#i-eye"/></svg></span>
+                <div class="kpi-title-group">
+                  <span class="kpi-icon tone-cyan" aria-hidden="true"><svg><use href="#i-eye"/></svg></span>
+                  <div class="kpi-title-stack">
+                    <span class="kpi-label">Messages read</span>
+                    <span class="kpi-kicker">Opened by user</span>
+                  </div>
+                </div>
+                <span class="kpi-tag">ACK 3</span>
               </div>
               <div class="kpi-body">
                 <strong id="dashRead">0</strong>
                 <small id="dashReadRate">0% read rate</small>
               </div>
+              <div class="kpi-meter" aria-hidden="true"><span id="dashReadMeter" class="kpi-meter-fill"></span></div>
             </article>
             <article class="kpi-card is-negative">
               <div class="kpi-head">
-                <span class="kpi-label">Failed</span>
-                <span class="kpi-icon tone-red" aria-hidden="true"><svg><use href="#i-alert"/></svg></span>
+                <div class="kpi-title-group">
+                  <span class="kpi-icon tone-red" aria-hidden="true"><svg><use href="#i-alert"/></svg></span>
+                  <div class="kpi-title-stack">
+                    <span class="kpi-label">Failed</span>
+                    <span class="kpi-kicker">Undelivered</span>
+                  </div>
+                </div>
+                <span class="kpi-tag">ERR</span>
               </div>
               <div class="kpi-body">
                 <strong id="dashFailed">0</strong>
                 <small id="dashFailureRate">0% failure rate</small>
               </div>
+              <div class="kpi-meter" aria-hidden="true"><span id="dashFailedMeter" class="kpi-meter-fill"></span></div>
             </article>
           </div>
 
