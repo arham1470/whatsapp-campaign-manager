@@ -238,6 +238,17 @@
                   <div class="wa-composer"><span>＋</span><span class="fake-input">Message</span><span>◉</span></div>
                 </div>
                 <div class="preview-tip"><strong>Preview data</strong><span>Variables use the first valid imported contact, or a sample contact until numbers are checked.</span></div>
+                <div class="test-send-card">
+                  <div class="test-send-head">
+                    <strong>Send a test message</strong>
+                    <button id="useMyNumberBtn" class="text-btn btn-xs" type="button" hidden>Use my number</button>
+                  </div>
+                  <div class="test-send-row">
+                    <input id="testPhoneInput" type="text" inputmode="tel" placeholder="+91 9876543210" autocomplete="off" aria-label="Test phone number" />
+                    <button id="sendTestBtn" class="btn btn-secondary btn-sm" type="button"><svg><use href="#i-send"/></svg><span>Send test</span></button>
+                  </div>
+                  <span id="testSendHint" class="field-hint">Sends with the preview data above before launching.</span>
+                </div>
               </div>
             </aside>
           </form>

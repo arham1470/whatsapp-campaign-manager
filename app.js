@@ -114,6 +114,29 @@ app.post('/api/whatsapp/logout', async (_req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/whatsapp/test-message', upload.single('photo'), async (req, res) => {
+  try {
+    let sampleVariables = {};
+    if (req.body.sampleVariables) {
+      try {
+        sampleVariables = JSON.parse(req.body.sampleVariables);
+      } catch {
+        sampleVariables = {};
+      }
+    }
+    const result = await waService.sendTestMessage({
+      phone: req.body.phone || '',
+      defaultCountryCode: req.body.defaultCountryCode || '',
+      template: req.body.template || '',
+      photoFile: req.file || null,
+      sampleVariables,
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 // --- Import preview route ---
 app.post(
   '/api/import-preview',

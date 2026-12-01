@@ -37,9 +37,14 @@
     maxDelaySec: $('maxDelaySec'),
     createBtn: $('createBtn'),
     createAndStartBtn: $('createAndStartBtn'),
+    testPhoneInput: $('testPhoneInput'),
+    useMyNumberBtn: $('useMyNumberBtn'),
+    sendTestBtn: $('sendTestBtn'),
+    testSendHint: $('testSendHint'),
   };
 
   let sampleRecipient = { name: 'John', phone: '919876543210', variables: {} };
+  let connectedNumber = '';
 
   function renderTemplatePreview() {
     const raw = els.templateInput.value;
@@ -189,6 +194,60 @@
     }
   }
 
+  async function sendTestMessage() {
+    const phone = els.testPhoneInput.value.trim();
+    if (!phone) {
+      showToast('Enter a phone number to receive the test message.', 'error');
+      els.testPhoneInput.focus();
+      return;
+    }
+    if (!els.templateInput.value.trim() && !els.photoInput.files[0]) {
+      showToast('Add a message or an image before sending a test.', 'error');
+      els.templateInput.focus();
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('phone', phone);
+    formData.append('defaultCountryCode', els.defaultCountryCode.value);
+    formData.append('template', els.templateInput.value);
+    formData.append(
+      'sampleVariables',
+      JSON.stringify({
+        name: sampleRecipient.name || 'Customer',
+        phone: sampleRecipient.phone || '919876543210',
+        ...(sampleRecipient.variables || {}),
+      })
+    );
+    if (els.photoInput.files[0]) formData.append('photo', els.photoInput.files[0]);
+
+    const originalHtml = els.sendTestBtn.innerHTML;
+    els.sendTestBtn.disabled = true;
+    els.sendTestBtn.textContent = 'Sending…';
+    try {
+      const result = await apiJson('/api/whatsapp/test-message', { method: 'POST', body: formData });
+      showToast(`Test message sent to +${result.phone}.`);
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      els.sendTestBtn.disabled = false;
+      els.sendTestBtn.innerHTML = originalHtml;
+    }
+  }
+
+  function updateTestSendStatus(snapshot) {
+    connectedNumber = snapshot?.account?.number || '';
+    if (els.useMyNumberBtn) {
+      els.useMyNumberBtn.hidden = !connectedNumber;
+    }
+    if (els.testSendHint) {
+      els.testSendHint.textContent =
+        snapshot?.status === 'ready'
+          ? 'Sends with the preview data above before launching.'
+          : 'Connect WhatsApp first to send a live test message.';
+    }
+  }
+
   els.templateInput.addEventListener('input', renderTemplatePreview);
   document.querySelectorAll('.chip[data-var]').forEach((chip) => {
     chip.addEventListener('click', () => {
@@ -224,6 +283,18 @@
   });
 
   els.previewImportBtn.addEventListener('click', previewImport);
+  els.useMyNumberBtn?.addEventListener('click', () => {
+    if (!connectedNumber) return;
+    els.testPhoneInput.value = `+${connectedNumber}`;
+    els.testPhoneInput.focus();
+  });
+  els.sendTestBtn?.addEventListener('click', sendTestMessage);
+  els.testPhoneInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendTestMessage();
+    }
+  });
   els.campaignForm.addEventListener('submit', (e) => {
     e.preventDefault();
     handleCreateCampaign(false);
@@ -231,5 +302,5 @@
   els.createAndStartBtn.addEventListener('click', () => handleCreateCampaign(true));
 
   renderTemplatePreview();
-  initShared();
+  initShared({ onStatus: updateTestSendStatus });
 })();
