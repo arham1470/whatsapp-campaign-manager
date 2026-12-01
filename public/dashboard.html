@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Create, send, and track WhatsApp campaigns from one workspace." />
+  <title>WAManager — Dashboard</title>
+  <link rel="icon" type="image/png" href="/assets/wamanager-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <script>try{if(localStorage.getItem('wa_sidebar_collapsed')==='true')document.body.classList.add('sidebar-collapsed')}catch{}</script>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-template" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-contacts" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7h-5V2M4 17h5v5"/><path d="M18.4 18.4A9 9 0 0 1 4 17M5.6 5.6A9 9 0 0 1 20 7"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-checks" viewBox="0 0 24 24"><path d="m18 6-11 11-5-5M22 10l-7.5 7.5L13 16"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></symbol>
+    <symbol id="i-campaign" viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h3l5 4V5L8 9H5a2 2 0 0 0-2 2ZM17 9a4 4 0 0 1 0 6M20 6a8 8 0 0 1 0 12"/></symbol>
+  </svg>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <a class="brand-link" href="/">
+          <span class="brand-logo-tile">
+            <img class="brand-logo-mark" src="/assets/logo-only.png" alt="WAManager" />
+            <i class="brand-live-dot" aria-hidden="true"></i>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title-row">
+              <strong>WAManager</strong>
+              <em class="brand-pill">v1.0</em>
+            </span>
+            <span class="brand-sub">Campaign Workspace</span>
+          </span>
+        </a>
+        <button id="sidebarCollapse" class="icon-btn sidebar-collapse" type="button" title="Collapse sidebar" aria-label="Collapse sidebar"><svg><use href="#i-chevron"/></svg></button>
+      </div>
+      <nav class="nav-list">
+        <p class="nav-label">Workspace</p>
+        <a class="nav-item is-active" href="/dashboard" aria-current="page" data-tooltip="Dashboard"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+        <a class="nav-item" href="/create" data-tooltip="New campaign"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
+        <a class="nav-item" href="/history" data-tooltip="Campaign history"><svg><use href="#i-history"/></svg><span>Campaign history</span></a>
+        <a class="nav-item" href="/monitor" data-tooltip="Message tracking"><svg><use href="#i-send"/></svg><span>Message tracking</span></a>
+        <a class="nav-item" href="/templates" data-tooltip="Templates"><svg><use href="#i-template"/></svg><span>Templates</span></a>
+        <a class="nav-item" href="/contacts" data-tooltip="Contact lists"><svg><use href="#i-contacts"/></svg><span>Contact lists</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-help">
+          <span class="sidebar-help-icon">?</span>
+          <div><strong>Setup &amp; docs</strong><span>Review campaign setup tips in doc.md</span></div>
+        </div>
+        <div class="sidebar-meta-row">
+          <span class="version">WAManager v1.0</span>
+          <span class="sidebar-status-tag"><i></i>Live SSE</span>
+        </div>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-menu" type="button" aria-label="Open navigation"><svg><use href="#i-menu"/></svg></button>
+          <div class="page-heading">
+            <p id="pageEyebrow" class="eyebrow">Overview</p>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div id="connectionPill" class="connection-pill status-initializing"><span class="status-dot"></span><span id="connectionText">Connecting</span></div>
+          <div id="accountBlock" class="account-block" hidden><span class="avatar" id="accountAvatar">WA</span><div><strong id="accountName">WhatsApp</strong><span id="accountLabel"></span></div></div>
+          <button id="restartBtn" class="icon-btn" type="button" title="Restart WhatsApp session" aria-label="Restart WhatsApp session"><svg><use href="#i-refresh"/></svg></button>
+          <button id="logoutBtn" class="icon-btn danger-icon" type="button" title="Log out of WhatsApp" aria-label="Log out of WhatsApp"><svg><use href="#i-logout"/></svg></button>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <a class="btn btn-primary topbar-create" href="/create"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
+        </div>
+      </header>
+      <main class="content">
+        <section id="qrBanner" class="qr-banner" hidden>
+          <div class="qr-copy">
+            <span class="qr-kicker">ACTION REQUIRED</span>
+            <h2>Connect your WhatsApp account</h2>
+            <p>Open WhatsApp on your phone, choose <strong>Linked devices</strong>, then scan this code.</p>
+          </div>
+          <div class="qr-frame"><img id="qrImage" alt="QR code to link WhatsApp" /></div>
+        </section>
+
+        <section id="view-dashboard" class="view is-active">
+          <div class="hero-row">
+            <div class="hero-grid-pattern" aria-hidden="true"></div>
+            <div class="hero-bg-mark" aria-hidden="true">
+              <svg viewBox="0 0 220 140" fill="none">
+                <circle cx="172" cy="36" r="28" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="172" cy="36" r="13" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M16 114c26-38 62-56 108-56 22 0 42 5 60 15" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 5"/>
+                <rect x="74" y="76" width="56" height="36" rx="9" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M88 91h28M88 100h18" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="32" cy="44" r="3" fill="currentColor"/>
+                <circle cx="64" cy="24" r="2.2" fill="currentColor"/>
+                <circle cx="122" cy="28" r="2.5" fill="currentColor"/>
+                <circle cx="152" cy="116" r="2.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="hero-copy">
+              <span class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>Campaign workspace</span>
+              <h2>WhatsApp campaign overview</h2>
+              <p>Monitor delivery velocity, recipient engagement, and broadcast health across your workspace.</p>
+              <div class="hero-meta-strip">
+                <span class="hero-stat-pill"><i class="hero-stat-dot" aria-hidden="true"></i>Active broadcasts: <strong id="heroActiveCount">0</strong></span>
+                <span class="hero-stat-pill"><i class="hero-stat-dot is-blue" aria-hidden="true"></i>Delivery rate: <strong id="heroDeliveryRate">0%</strong></span>
+              </div>
+            </div>
+            <div class="hero-right">
+              <div class="hero-actions">
+                <a class="btn btn-secondary" href="/history"><svg><use href="#i-history"/></svg>View history</a>
+                <a class="btn btn-primary" href="/create"><svg><use href="#i-plus"/></svg>Create campaign</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid dashboard-kpis">
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total campaigns</span>
+                <span class="kpi-icon tone-emerald" aria-hidden="true"><svg><use href="#i-campaign"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashCampaigns">0</strong>
+                <small id="dashCampaignMeta">No campaigns yet</small>
+              </div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total contacts</span>
+                <span class="kpi-icon tone-teal" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashContacts">0</strong>
+                <small>Across all campaigns</small>
+              </div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Messages sent</span>
+                <span class="kpi-icon tone-blue" aria-hidden="true"><svg><use href="#i-send"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashSent">0</strong>
+                <small id="dashSentMeta">0 processed</small>
+              </div>
+            </article>
+            <article class="kpi-card is-positive">
+              <div class="kpi-head">
+                <span class="kpi-label">Delivered</span>
+                <span class="kpi-icon tone-green" aria-hidden="true"><svg><use href="#i-checks"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashDelivered">0</strong>
+                <small id="dashDeliveryRate">0% delivery rate</small>
+              </div>
+            </article>
+            <article class="kpi-card is-info">
+              <div class="kpi-head">
+                <span class="kpi-label">Messages read</span>
+                <span class="kpi-icon tone-cyan" aria-hidden="true"><svg><use href="#i-eye"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashRead">0</strong>
+                <small id="dashReadRate">0% read rate</small>
+              </div>
+            </article>
+            <article class="kpi-card is-negative">
+              <div class="kpi-head">
+                <span class="kpi-label">Failed</span>
+                <span class="kpi-icon tone-red" aria-hidden="true"><svg><use href="#i-alert"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashFailed">0</strong>
+                <small id="dashFailureRate">0% failure rate</small>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="card chart-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Campaign performance</h3>
+                  <p>Message outcomes across recent campaigns</p>
+                </div>
+                <div class="card-heading-meta">
+                  <span class="period-chip">Last 8 campaigns</span>
+                </div>
+              </div>
+              <div id="performanceChart" class="performance-chart"></div>
+              <div id="performanceLegend" class="chart-legend">
+                <button type="button" class="chart-legend-item" data-series="sent" aria-pressed="true"><i class="legend-sent"></i>Sent</button>
+                <button type="button" class="chart-legend-item" data-series="delivered" aria-pressed="true"><i class="legend-delivered"></i>Delivered</button>
+                <button type="button" class="chart-legend-item" data-series="read" aria-pressed="true"><i class="legend-read"></i>Read</button>
+                <button type="button" class="chart-legend-item" data-series="failed" aria-pressed="true"><i class="legend-failed"></i>Failed</button>
+              </div>
+            </article>
+            <article class="card activity-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Campaign health</h3>
+                  <p>Current status breakdown</p>
+                </div>
+                <span id="healthBadge" class="health-pill">No data</span>
+              </div>
+              <div id="healthDonut" class="health-donut">
+                <div class="donut-stage">
+                  <div class="donut">
+                    <div class="donut-center"><strong>0</strong><span>campaigns</span></div>
+                  </div>
+                </div>
+                <div id="healthLegend" class="health-legend"></div>
+              </div>
+              <div class="health-footer">
+                <div class="health-foot-stat">
+                  <span>Completion rate</span>
+                  <strong id="healthCompletionRate">0%</strong>
+                </div>
+                <span class="health-foot-divider" aria-hidden="true"></span>
+                <div class="health-foot-stat">
+                  <span>Active now</span>
+                  <strong id="healthActiveNow">0</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card recent-card">
+            <div class="card-heading">
+              <div>
+                <h3>Recent campaigns</h3>
+                <p>Your latest campaign activity and delivery results</p>
+              </div>
+              <a class="text-btn" href="/history">View all <svg><use href="#i-arrow-right"/></svg></a>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Campaign</th>
+                    <th>Status</th>
+                    <th class="num">Recipients</th>
+                    <th class="num">Delivered</th>
+                    <th class="num">Read</th>
+                    <th>Created</th>
+                    <th class="actions-col"></th>
+                  </tr>
+                </thead>
+                <tbody id="recentCampaignsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="sidebarScrim" class="sidebar-scrim" hidden></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <span class="modal-icon"><svg><use href="#i-alert"/></svg></span>
+      <h2 id="confirmTitle">Confirm action</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirmAccept" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <script src="/js/shared.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -47,12 +47,13 @@ app.use('/uploads', express.static(UPLOADS_DIR));
 // --- Clean multi-page routes ---
 const PAGE_ROUTES = {
   '/': 'index.html',
-  '/dashboard': 'index.html',
+  '/dashboard': 'dashboard.html',
   '/create': 'create.html',
   '/history': 'history.html',
   '/monitor': 'monitor.html',
   '/templates': 'templates.html',
   '/contacts': 'contacts.html',
+  '/docs': 'docs.html',
 };
 
 Object.entries(PAGE_ROUTES).forEach(([routePath, fileName]) => {

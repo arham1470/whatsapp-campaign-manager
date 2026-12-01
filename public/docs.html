@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="WAManager setup guide, CSV rules, message variables, and API reference." />
+  <title>WAManager — Documentation</title>
+  <link rel="icon" type="image/png" href="/assets/wamanager-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/docs.css" />
+</head>
+<body>
+  <script>try{if(localStorage.getItem('wa_sidebar_collapsed')==='true')document.body.classList.add('sidebar-collapsed')}catch{}</script>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-template" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-contacts" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7h-5V2M4 17h5v5"/><path d="M18.4 18.4A9 9 0 0 1 4 17M5.6 5.6A9 9 0 0 1 20 7"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-checks" viewBox="0 0 24 24"><path d="m18 6-11 11-5-5M22 10l-7.5 7.5L13 16"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <a class="brand-link" href="/">
+          <span class="brand-logo-tile">
+            <img class="brand-logo-mark" src="/assets/logo-only.png" alt="WAManager" />
+            <i class="brand-live-dot" aria-hidden="true"></i>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title-row">
+              <strong>WAManager</strong>
+              <em class="brand-pill">v1.0</em>
+            </span>
+            <span class="brand-sub">Campaign Workspace</span>
+          </span>
+        </a>
+        <button id="sidebarCollapse" class="icon-btn sidebar-collapse" type="button" title="Collapse sidebar" aria-label="Collapse sidebar"><svg><use href="#i-chevron"/></svg></button>
+      </div>
+      <nav class="nav-list">
+        <p class="nav-label">Workspace</p>
+        <a class="nav-item" href="/dashboard" data-tooltip="Dashboard"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+        <a class="nav-item" href="/create" data-tooltip="New campaign"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
+        <a class="nav-item" href="/history" data-tooltip="Campaign history"><svg><use href="#i-history"/></svg><span>Campaign history</span></a>
+        <a class="nav-item" href="/monitor" data-tooltip="Message tracking"><svg><use href="#i-send"/></svg><span>Message tracking</span></a>
+        <a class="nav-item" href="/templates" data-tooltip="Templates"><svg><use href="#i-template"/></svg><span>Templates</span></a>
+        <a class="nav-item" href="/contacts" data-tooltip="Contact lists"><svg><use href="#i-contacts"/></svg><span>Contact lists</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-help">
+          <span class="sidebar-help-icon">?</span>
+          <div><strong>Setup &amp; docs</strong><span>Viewing workspace reference</span></div>
+        </div>
+        <div class="sidebar-meta-row">
+          <span class="version">WAManager v1.0</span>
+          <span class="sidebar-status-tag"><i></i>Live SSE</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-menu" type="button" aria-label="Open navigation"><svg><use href="#i-menu"/></svg></button>
+          <div class="page-heading">
+            <p id="pageEyebrow" class="eyebrow">Guide</p>
+            <h1 id="pageTitle">Documentation</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div id="connectionPill" class="connection-pill status-initializing"><span class="status-dot"></span><span id="connectionText">Connecting</span></div>
+          <div id="accountBlock" class="account-block" hidden><span class="avatar" id="accountAvatar">WA</span><div><strong id="accountName">WhatsApp</strong><span id="accountLabel"></span></div></div>
+          <button id="restartBtn" class="icon-btn" type="button" title="Restart WhatsApp session" aria-label="Restart WhatsApp session"><svg><use href="#i-refresh"/></svg></button>
+          <button id="logoutBtn" class="icon-btn danger-icon" type="button" title="Log out of WhatsApp" aria-label="Log out of WhatsApp"><svg><use href="#i-logout"/></svg></button>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <a class="btn btn-primary topbar-create" href="/create"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="qrBanner" class="qr-banner" hidden>
+          <div class="qr-copy">
+            <span class="qr-kicker">ACTION REQUIRED</span>
+            <h2>Connect your WhatsApp account</h2>
+            <p>Open WhatsApp on your phone, choose <strong>Linked devices</strong>, then scan this code.</p>
+          </div>
+          <div class="qr-frame"><img id="qrImage" alt="QR code to link WhatsApp" /></div>
+        </section>
+
+        <section class="view is-active">
+          <!-- Emerald Hero Banner matching Dashboard -->
+          <div class="hero-row">
+            <div class="hero-grid-pattern" aria-hidden="true"></div>
+            <div class="hero-bg-mark" aria-hidden="true">
+              <svg viewBox="0 0 220 140" fill="none">
+                <circle cx="172" cy="36" r="28" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="172" cy="36" r="13" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M16 114c26-38 62-56 108-56 22 0 42 5 60 15" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 5"/>
+                <rect x="74" y="76" width="56" height="36" rx="9" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M88 91h28M88 100h18" stroke="currentColor" stroke-width="1.4"/>
+              </svg>
+            </div>
+            <div class="hero-copy">
+              <span class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>Workspace documentation</span>
+              <h2>Setup, templates &amp; delivery guide</h2>
+              <p>Learn how to link your WhatsApp session, format CSV contact lists, personalize media messages, and monitor real-time ACK receipts.</p>
+              <div class="hero-meta-strip">
+                <span class="hero-stat-pill"><i class="hero-stat-dot" aria-hidden="true"></i>Auth: <strong>LocalAuth</strong></span>
+                <span class="hero-stat-pill"><i class="hero-stat-dot is-blue" aria-hidden="true"></i>Max upload: <strong>16 MB</strong></span>
+                <span class="hero-stat-pill"><i class="hero-stat-dot" aria-hidden="true"></i>Realtime: <strong>SSE</strong></span>
+              </div>
+            </div>
+            <div class="hero-right">
+              <div class="hero-actions">
+                <a class="btn btn-secondary" href="/dashboard"><svg><use href="#i-grid"/></svg>Open dashboard</a>
+                <a class="btn btn-primary" href="/create"><svg><use href="#i-plus"/></svg>New campaign</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Filter & Search Toolbar -->
+          <div class="card docs-toolbar">
+            <div class="docs-filter-pills" role="group" aria-label="Filter documentation topics">
+              <button type="button" class="docs-pill-btn is-active" data-topic="all" aria-pressed="true">All topics</button>
+              <button type="button" class="docs-pill-btn" data-topic="linking" aria-pressed="false">Session &amp; setup</button>
+              <button type="button" class="docs-pill-btn" data-topic="contacts" aria-pressed="false">Contacts &amp; CSV</button>
+              <button type="button" class="docs-pill-btn" data-topic="templates" aria-pressed="false">Templates &amp; media</button>
+              <button type="button" class="docs-pill-btn" data-topic="tracking" aria-pressed="false">Queue &amp; ACKs</button>
+              <button type="button" class="docs-pill-btn" data-topic="api" aria-pressed="false">API &amp; storage</button>
+            </div>
+            <div class="search-box docs-search">
+              <svg><use href="#i-search"/></svg>
+              <input id="docsSearchInput" type="search" placeholder="Search docs (e.g. CSV, QR, ACK, API)..." aria-label="Search documentation" />
+            </div>
+          </div>
+
+          <div class="docs-layout">
+            <!-- Sticky Left Rail -->
+            <aside class="docs-rail" aria-label="Documentation sections">
+              <div class="card docs-rail-card">
+                <p class="docs-rail-title">On this page</p>
+                <nav class="docs-toc">
+                  <a class="docs-toc-link is-active" href="#sec-linking"><span class="docs-toc-num">1</span>Linking WhatsApp</a>
+                  <a class="docs-toc-link" href="#sec-contacts"><span class="docs-toc-num">2</span>Contacts &amp; CSV rules</a>
+                  <a class="docs-toc-link" href="#sec-templates"><span class="docs-toc-num">3</span>Templates &amp; media</a>
+                  <a class="docs-toc-link" href="#sec-tracking"><span class="docs-toc-num">4</span>Queue &amp; ACK tracking</a>
+                  <a class="docs-toc-link" href="#sec-api"><span class="docs-toc-num">5</span>REST API &amp; storage</a>
+                </nav>
+              </div>
+
+              <div class="card docs-rail-card">
+                <p class="docs-rail-title">Launch checklist</p>
+                <ul class="docs-checklist">
+                  <li><span class="docs-check-dot">✓</span><span>Chrome or Edge installed locally</span></li>
+                  <li><span class="docs-check-dot">✓</span><span>WhatsApp status shows <strong>Connected</strong></span></li>
+                  <li><span class="docs-check-dot">✓</span><span>Run <strong>Check numbers</strong> before send</span></li>
+                  <li><span class="docs-check-dot">✓</span><span>Send a test message to yourself</span></li>
+                </ul>
+                <a class="btn btn-primary btn-sm" style="width:100%;" href="/create"><svg><use href="#i-plus"/></svg>Create campaign</a>
+              </div>
+            </aside>
+
+            <!-- Main Documentation Sections -->
+            <div class="docs-stream">
+              <!-- Section 1 -->
+              <article id="sec-linking" class="card form-section docs-section" data-topic="linking">
+                <div class="section-number">1</div>
+                <div class="form-section-body">
+                  <div class="docs-section-head">
+                    <div class="section-title">
+                      <h3>Linking WhatsApp &amp; environment setup</h3>
+                      <p>Connect your account once with persistent local session storage in <code>.wwebjs_auth/</code>.</p>
+                    </div>
+                    <span class="kpi-icon tone-emerald" aria-hidden="true"><svg><use href="#i-checks"/></svg></span>
+                  </div>
+
+                  <div class="docs-steps-row">
+                    <div class="docs-mini-card">
+                      <div class="docs-mini-head">
+                        <strong>Start the workspace</strong>
+                      </div>
+                      <p>Run <code>npm start</code> and open <code>http://localhost:3000</code>, then click <strong>Launch dashboard</strong>.</p>
+                    </div>
+                    <div class="docs-mini-card">
+                      <div class="docs-mini-head">
+                        <strong>Scan the QR banner</strong>
+                      </div>
+                      <p>Open WhatsApp on your phone, tap <strong>Linked devices &rarr; Link a device</strong>, and scan the code.</p>
+                    </div>
+                    <div class="docs-mini-card">
+                      <div class="docs-mini-head">
+                        <strong>Automatic reconnect</strong>
+                      </div>
+                      <p>Sessions persist locally. Use the topbar <strong>Restart</strong> or <strong>Log out</strong> buttons anytime.</p>
+                    </div>
+                  </div>
+
+                  <div class="docs-code-card">
+                    <div class="docs-code-bar">
+                      <span>PowerShell · Optional port &amp; browser override</span>
+                      <button type="button" class="docs-copy-btn" data-copy-target="codeEnv">Copy</button>
+                    </div>
+                    <pre id="codeEnv" class="docs-code-pre">$env:PORT = '4000'
+$env:PUPPETEER_EXECUTABLE_PATH = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+npm start</pre>
+                  </div>
+
+                  <div class="docs-callout">
+                    <div>
+                      <strong>Auto-detected Windows browsers</strong>
+                      <p>If <code>PUPPETEER_EXECUTABLE_PATH</code> is not set, WAManager automatically checks standard Chrome and Microsoft Edge paths in <code>Program Files</code> and <code>Program Files (x86)</code>.</p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Section 2 -->
+              <article id="sec-contacts" class="card form-section docs-section" data-topic="contacts">
+                <div class="section-number">2</div>
+                <div class="form-section-body">
+                  <div class="docs-section-head">
+                    <div class="section-title">
+                      <h3>Contact importing &amp; CSV formatting</h3>
+                      <p>Merge saved contact lists, drag-and-drop files, and pasted numbers with automatic deduplication.</p>
+                    </div>
+                    <span class="kpi-icon tone-teal" aria-hidden="true"><svg><use href="#i-contacts"/></svg></span>
+                  </div>
+
+                  <div class="docs-two-col">
+                    <div class="docs-mini-card">
+                      <div class="docs-mini-head"><strong>Combined sources</strong></div>
+                      <p>Select a saved list from <a href="/contacts">/contacts</a> and optionally upload a <code>.csv</code>/<code>.txt</code> file (max 16 MB) or paste extra rows—all sources merge and deduplicate automatically.</p>
+                    </div>
+                    <div class="docs-mini-card">
+                      <div class="docs-mini-head"><strong>Default country code</strong></div>
+                      <p>Enter a code like <code>91</code> or <code>1</code> in <strong>Default country code</strong> when importing local numbers that omit an international prefix, then click <strong>Check numbers</strong> to validate.</p>
+                    </div>
+                  </div>
+
+                  <div class="docs-code-card">
+                    <div class="docs-code-bar">
+                      <span>contacts.csv · Example with custom variable column</span>
+                      <button type="button" class="docs-copy-btn" data-copy-target="codeCsv">Copy</button>
+                    </div>
+                    <pre id="codeCsv" class="docs-code-pre">phone,name,offer,company
+919876543210,John Doe,SUMMER50,Acme Studio
+9876543211,Priya Sharma,VIP20,Northwind</pre>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Section 3 -->
+              <article id="sec-templates" class="card form-section docs-section" data-topic="templates">
+                <div class="section-number">3</div>
+                <div class="form-section-body">
+                  <div class="docs-section-head">
+                    <div class="section-title">
+                      <h3>Personalized templates &amp; media attachments</h3>
+                      <p>Use case-insensitive <code>{{column}}</code> placeholders and attach an optional image up to 16 MB.</p>
+                    </div>
+                    <span class="kpi-icon tone-blue" aria-hidden="true"><svg><use href="#i-image"/></svg></span>
+                  </div>
+
+                  <div class="variable-row" style="margin-top:0;">
+                    <span>Click to preview variable:</span>
+                    <button type="button" class="chip docs-var-chip" data-var="{{name}}">{{name}}</button>
+                    <button type="button" class="chip docs-var-chip" data-var="{{phone}}">{{phone}}</button>
+                    <button type="button" class="chip docs-var-chip" data-var="{{offer}}">{{offer}}</button>
+                    <button type="button" class="chip docs-var-chip" data-var="{{company}}">{{company}}</button>
+                  </div>
+
+                  <div class="docs-preview-box">
+                    <div class="docs-preview-meta">
+                      <span>Rendered WhatsApp bubble preview</span>
+                      <span class="period-chip" style="padding:3px 9px;font-size:0.68rem;">Live sample</span>
+                    </div>
+                    <div id="docsVariablePreview" class="docs-preview-bubble">
+                      Hi <strong>John</strong>, our Summer Sale is live — grab your exclusive offer today!
+                    </div>
+                  </div>
+
+                  <div class="docs-two-col" style="margin-top:14px;">
+                    <div class="docs-mini-card">
+                      <div class="docs-mini-head"><strong>Supported media formats</strong></div>
+                      <p>Attach <code>JPG</code>, <code>PNG</code>, <code>WebP</code>, or <code>GIF</code> up to 16 MB. Campaigns support text-only, image-only, or image + caption.</p>
+                    </div>
+                    <div class="docs-mini-card">
+                      <div class="docs-mini-head"><strong>Live test message</strong></div>
+                      <p>Inside <a href="/create">/create</a>, click <strong>Use my number</strong> and send a single test message to verify formatting and media before starting.</p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Section 4 -->
+              <article id="sec-tracking" class="card form-section docs-section" data-topic="tracking">
+                <div class="section-number">4</div>
+                <div class="form-section-body">
+                  <div class="docs-section-head">
+                    <div class="section-title">
+                      <h3>Sending queue &amp; real-time ACK tracking</h3>
+                      <p>Control send pacing with randomized delays and watch every delivery receipt update live.</p>
+                    </div>
+                    <span class="kpi-icon tone-cyan" aria-hidden="true"><svg><use href="#i-clock"/></svg></span>
+                  </div>
+
+                  <div class="docs-status-grid">
+                    <div class="docs-status-item">
+                      <span class="badge badge-draft">pending</span>
+                      <span>Queued for sending</span>
+                    </div>
+                    <div class="docs-status-item">
+                      <span class="badge badge-sending">sending</span>
+                      <span>Verifying &amp; dispatching now</span>
+                    </div>
+                    <div class="docs-status-item">
+                      <span class="badge badge-sent">sent</span>
+                      <span>WhatsApp <code>ack = 1</code> (server)</span>
+                    </div>
+                    <div class="docs-status-item">
+                      <span class="badge badge-delivered">delivered</span>
+                      <span>WhatsApp <code>ack = 2</code> (device)</span>
+                    </div>
+                    <div class="docs-status-item">
+                      <span class="badge badge-read">read</span>
+                      <span>WhatsApp <code>ack &gt;= 3</code> (opened)</span>
+                    </div>
+                    <div class="docs-status-item">
+                      <span class="badge badge-failed">failed</span>
+                      <span>Unregistered or <code>ack = -1</code></span>
+                    </div>
+                  </div>
+
+                  <div class="docs-callout">
+                    <div>
+                      <strong>Randomized delays &amp; campaign controls</strong>
+                      <p>Each message waits a random interval between <code>minDelaySec</code> (min 1s) and <code>maxDelaySec</code>. You can <strong>Pause</strong>, <strong>Resume</strong>, <strong>Stop</strong> (marks remaining pending rows as <code>skipped</code>), or <strong>Export CSV</strong> from <a href="/monitor">/monitor</a>.</p>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Section 5 -->
+              <article id="sec-api" class="card form-section docs-section" data-topic="api">
+                <div class="section-number">5</div>
+                <div class="form-section-body">
+                  <div class="docs-section-head">
+                    <div class="section-title">
+                      <h3>REST API, SSE &amp; local persistence</h3>
+                      <p>All workspace state is stored locally in JSON files and streamed live via Server-Sent Events.</p>
+                    </div>
+                    <span class="kpi-icon tone-amber" aria-hidden="true"><svg><use href="#i-send"/></svg></span>
+                  </div>
+
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Method</th>
+                          <th>Endpoint</th>
+                          <th>Purpose</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><span class="method-pill method-get">GET</span></td>
+                          <td class="mono">/api/events</td>
+                          <td>Server-Sent Events stream (<code>status</code>, <code>campaign</code>, <code>campaignDeleted</code>)</td>
+                        </tr>
+                        <tr>
+                          <td><span class="method-pill method-get">GET</span></td>
+                          <td class="mono">/api/status</td>
+                          <td>Current WhatsApp session state, QR data URL, and account info</td>
+                        </tr>
+                        <tr>
+                          <td><span class="method-pill method-post">POST</span></td>
+                          <td class="mono">/api/import-preview</td>
+                          <td>Validate and deduplicate contacts before creating a campaign</td>
+                        </tr>
+                        <tr>
+                          <td><span class="method-pill method-post">POST</span></td>
+                          <td class="mono">/api/whatsapp/test-message</td>
+                          <td>Send a single preview message with optional photo and sample variables</td>
+                        </tr>
+                        <tr>
+                          <td><span class="method-pill method-post">POST</span></td>
+                          <td class="mono">/api/campaigns</td>
+                          <td>Create a campaign (<code>multipart/form-data</code> for photo &amp; CSV upload)</td>
+                        </tr>
+                        <tr>
+                          <td><span class="method-pill method-post">POST</span></td>
+                          <td class="mono">/api/campaigns/:id/start</td>
+                          <td>Start a draft or resume a paused campaign (also <code>/pause</code>, <code>/stop</code>)</td>
+                        </tr>
+                        <tr>
+                          <td><span class="method-pill method-get">GET</span></td>
+                          <td class="mono">/api/campaigns/:id/export</td>
+                          <td>Download full recipient delivery &amp; read report as CSV</td>
+                        </tr>
+                        <tr>
+                          <td><span class="method-pill method-get">GET</span></td>
+                          <td class="mono">/api/templates · /api/contact-lists</td>
+                          <td>Manage saved templates and reusable contact lists (<code>GET/POST/PUT/DELETE</code>)</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="docs-paths-grid">
+                    <div class="docs-path-item">
+                      <code>data/campaigns.json</code>
+                      <span>Campaigns &amp; recipient tracking</span>
+                    </div>
+                    <div class="docs-path-item">
+                      <code>data/templates.json</code>
+                      <span>Saved message templates</span>
+                    </div>
+                    <div class="docs-path-item">
+                      <code>data/contact-lists.json</code>
+                      <span>Saved lists &amp; <code>uploads/</code> media</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <div id="docsEmptyState" class="card docs-empty" hidden>
+                <strong>No documentation topics matched your filter</strong>
+                <p>Try clearing the search query or switching back to all topics.</p>
+                <button id="docsResetFilterBtn" type="button" class="btn btn-secondary btn-sm">Reset filters</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="sidebarScrim" class="sidebar-scrim" hidden></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <span class="modal-icon"><svg><use href="#i-alert"/></svg></span>
+      <h2 id="confirmTitle">Confirm action</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirmAccept" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <script src="/js/shared.js"></script>
+  <script src="/js/docs.js"></script>
+</body>
+</html>
