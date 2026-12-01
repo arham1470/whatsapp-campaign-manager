@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" href="/assets/wamanager-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -131,107 +131,190 @@
           </div>
 
           <div class="kpi-grid dashboard-kpis">
-            <article class="kpi-card">
-              <div class="kpi-head">
-                <div class="kpi-title-group">
+            <article class="kpi-card is-emerald">
+              <div class="kpi-top">
+                <div class="kpi-identity">
                   <span class="kpi-icon tone-emerald" aria-hidden="true"><svg><use href="#i-campaign"/></svg></span>
                   <div class="kpi-title-stack">
                     <span class="kpi-label">Total campaigns</span>
-                    <span class="kpi-kicker">Workspace</span>
+                    <span class="kpi-kicker">Workspace broadcasts</span>
                   </div>
                 </div>
-                <span class="kpi-tag">ALL</span>
+                <div class="kpi-ring" aria-hidden="true">
+                  <svg class="kpi-ring-svg" viewBox="0 0 48 48">
+                    <defs><linearGradient id="kpi-grad-emerald" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>
+                    <circle class="kpi-ring-track" cx="24" cy="24" r="19"/>
+                    <circle id="dashCampaignRing" class="kpi-ring-fill" cx="24" cy="24" r="19" stroke="url(#kpi-grad-emerald)"/>
+                  </svg>
+                  <span id="dashCampaignRatio" class="kpi-ring-val">0%</span>
+                </div>
               </div>
-              <div class="kpi-body">
+              <div class="kpi-figure-row">
                 <strong id="dashCampaigns">0</strong>
-                <small id="dashCampaignMeta">No campaigns yet</small>
+                <span class="kpi-unit">campaigns</span>
               </div>
-              <div class="kpi-meter" aria-hidden="true"><span id="dashCampaignMeter" class="kpi-meter-fill"></span></div>
+              <div class="kpi-foot-well">
+                <div class="kpi-foot-meta">
+                  <small id="dashCampaignMeta">No campaigns yet</small>
+                  <span class="kpi-foot-tag">Active &amp; done</span>
+                </div>
+                <div class="kpi-meter" aria-hidden="true"><span id="dashCampaignMeter" class="kpi-meter-fill"></span></div>
+              </div>
             </article>
-            <article class="kpi-card">
-              <div class="kpi-head">
-                <div class="kpi-title-group">
+
+            <article class="kpi-card is-teal">
+              <div class="kpi-top">
+                <div class="kpi-identity">
                   <span class="kpi-icon tone-teal" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
                   <div class="kpi-title-stack">
                     <span class="kpi-label">Total contacts</span>
                     <span class="kpi-kicker">Audience pool</span>
                   </div>
                 </div>
-                <span class="kpi-tag">REACH</span>
+                <div class="kpi-ring" aria-hidden="true">
+                  <svg class="kpi-ring-svg" viewBox="0 0 48 48">
+                    <defs><linearGradient id="kpi-grad-teal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>
+                    <circle class="kpi-ring-track" cx="24" cy="24" r="19"/>
+                    <circle id="dashContactsRing" class="kpi-ring-fill" cx="24" cy="24" r="19" stroke="url(#kpi-grad-teal)"/>
+                  </svg>
+                  <span id="dashContactsRatio" class="kpi-ring-val">0%</span>
+                </div>
               </div>
-              <div class="kpi-body">
+              <div class="kpi-figure-row">
                 <strong id="dashContacts">0</strong>
-                <small>Across all campaigns</small>
+                <span class="kpi-unit">recipients</span>
               </div>
-              <div class="kpi-meter" aria-hidden="true"><span id="dashContactsMeter" class="kpi-meter-fill"></span></div>
+              <div class="kpi-foot-well">
+                <div class="kpi-foot-meta">
+                  <small>Across all campaigns</small>
+                  <span class="kpi-foot-tag">Processed</span>
+                </div>
+                <div class="kpi-meter" aria-hidden="true"><span id="dashContactsMeter" class="kpi-meter-fill"></span></div>
+              </div>
             </article>
-            <article class="kpi-card">
-              <div class="kpi-head">
-                <div class="kpi-title-group">
+
+            <article class="kpi-card is-blue">
+              <div class="kpi-top">
+                <div class="kpi-identity">
                   <span class="kpi-icon tone-blue" aria-hidden="true"><svg><use href="#i-send"/></svg></span>
                   <div class="kpi-title-stack">
                     <span class="kpi-label">Messages sent</span>
                     <span class="kpi-kicker">Dispatched</span>
                   </div>
                 </div>
-                <span class="kpi-tag">ACK 1+</span>
+                <div class="kpi-ring" aria-hidden="true">
+                  <svg class="kpi-ring-svg" viewBox="0 0 48 48">
+                    <defs><linearGradient id="kpi-grad-blue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs>
+                    <circle class="kpi-ring-track" cx="24" cy="24" r="19"/>
+                    <circle id="dashSentRing" class="kpi-ring-fill" cx="24" cy="24" r="19" stroke="url(#kpi-grad-blue)"/>
+                  </svg>
+                  <span id="dashSentRatio" class="kpi-ring-val">0%</span>
+                </div>
               </div>
-              <div class="kpi-body">
+              <div class="kpi-figure-row">
                 <strong id="dashSent">0</strong>
-                <small id="dashSentMeta">0 processed</small>
+                <span class="kpi-unit">dispatched</span>
               </div>
-              <div class="kpi-meter" aria-hidden="true"><span id="dashSentMeter" class="kpi-meter-fill"></span></div>
+              <div class="kpi-foot-well">
+                <div class="kpi-foot-meta">
+                  <small id="dashSentMeta">0 processed</small>
+                  <span class="kpi-foot-tag">Send rate</span>
+                </div>
+                <div class="kpi-meter" aria-hidden="true"><span id="dashSentMeter" class="kpi-meter-fill"></span></div>
+              </div>
             </article>
-            <article class="kpi-card is-positive">
-              <div class="kpi-head">
-                <div class="kpi-title-group">
+
+            <article class="kpi-card is-positive is-featured">
+              <div class="kpi-top">
+                <div class="kpi-identity">
                   <span class="kpi-icon tone-green" aria-hidden="true"><svg><use href="#i-checks"/></svg></span>
                   <div class="kpi-title-stack">
                     <span class="kpi-label">Delivered</span>
                     <span class="kpi-kicker">Reached device</span>
                   </div>
                 </div>
-                <span class="kpi-tag">ACK 2+</span>
+                <div class="kpi-ring" aria-hidden="true">
+                  <svg class="kpi-ring-svg" viewBox="0 0 48 48">
+                    <defs><linearGradient id="kpi-grad-green" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>
+                    <circle class="kpi-ring-track" cx="24" cy="24" r="19"/>
+                    <circle id="dashDeliveredRing" class="kpi-ring-fill" cx="24" cy="24" r="19" stroke="url(#kpi-grad-green)"/>
+                  </svg>
+                  <span id="dashDeliveredRatio" class="kpi-ring-val">0%</span>
+                </div>
               </div>
-              <div class="kpi-body">
+              <div class="kpi-figure-row">
                 <strong id="dashDelivered">0</strong>
-                <small id="dashDeliveryRate">0% delivery rate</small>
+                <span class="kpi-unit">delivered</span>
               </div>
-              <div class="kpi-meter" aria-hidden="true"><span id="dashDeliveredMeter" class="kpi-meter-fill"></span></div>
+              <div class="kpi-foot-well">
+                <div class="kpi-foot-meta">
+                  <small id="dashDeliveryRate">0% delivery rate</small>
+                  <span class="kpi-foot-tag">Primary KPI</span>
+                </div>
+                <div class="kpi-meter" aria-hidden="true"><span id="dashDeliveredMeter" class="kpi-meter-fill"></span></div>
+              </div>
             </article>
+
             <article class="kpi-card is-info">
-              <div class="kpi-head">
-                <div class="kpi-title-group">
+              <div class="kpi-top">
+                <div class="kpi-identity">
                   <span class="kpi-icon tone-cyan" aria-hidden="true"><svg><use href="#i-eye"/></svg></span>
                   <div class="kpi-title-stack">
                     <span class="kpi-label">Messages read</span>
                     <span class="kpi-kicker">Opened by user</span>
                   </div>
                 </div>
-                <span class="kpi-tag">ACK 3</span>
+                <div class="kpi-ring" aria-hidden="true">
+                  <svg class="kpi-ring-svg" viewBox="0 0 48 48">
+                    <defs><linearGradient id="kpi-grad-cyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0891b2"/></linearGradient></defs>
+                    <circle class="kpi-ring-track" cx="24" cy="24" r="19"/>
+                    <circle id="dashReadRing" class="kpi-ring-fill" cx="24" cy="24" r="19" stroke="url(#kpi-grad-cyan)"/>
+                  </svg>
+                  <span id="dashReadRatio" class="kpi-ring-val">0%</span>
+                </div>
               </div>
-              <div class="kpi-body">
+              <div class="kpi-figure-row">
                 <strong id="dashRead">0</strong>
-                <small id="dashReadRate">0% read rate</small>
+                <span class="kpi-unit">opened</span>
               </div>
-              <div class="kpi-meter" aria-hidden="true"><span id="dashReadMeter" class="kpi-meter-fill"></span></div>
+              <div class="kpi-foot-well">
+                <div class="kpi-foot-meta">
+                  <small id="dashReadRate">0% read rate</small>
+                  <span class="kpi-foot-tag">Engagement</span>
+                </div>
+                <div class="kpi-meter" aria-hidden="true"><span id="dashReadMeter" class="kpi-meter-fill"></span></div>
+              </div>
             </article>
+
             <article class="kpi-card is-negative">
-              <div class="kpi-head">
-                <div class="kpi-title-group">
+              <div class="kpi-top">
+                <div class="kpi-identity">
                   <span class="kpi-icon tone-red" aria-hidden="true"><svg><use href="#i-alert"/></svg></span>
                   <div class="kpi-title-stack">
                     <span class="kpi-label">Failed</span>
                     <span class="kpi-kicker">Undelivered</span>
                   </div>
                 </div>
-                <span class="kpi-tag">ERR</span>
+                <div class="kpi-ring" aria-hidden="true">
+                  <svg class="kpi-ring-svg" viewBox="0 0 48 48">
+                    <defs><linearGradient id="kpi-grad-red" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs>
+                    <circle class="kpi-ring-track" cx="24" cy="24" r="19"/>
+                    <circle id="dashFailedRing" class="kpi-ring-fill" cx="24" cy="24" r="19" stroke="url(#kpi-grad-red)"/>
+                  </svg>
+                  <span id="dashFailedRatio" class="kpi-ring-val">0%</span>
+                </div>
               </div>
-              <div class="kpi-body">
+              <div class="kpi-figure-row">
                 <strong id="dashFailed">0</strong>
-                <small id="dashFailureRate">0% failure rate</small>
+                <span class="kpi-unit">errors</span>
               </div>
-              <div class="kpi-meter" aria-hidden="true"><span id="dashFailedMeter" class="kpi-meter-fill"></span></div>
+              <div class="kpi-foot-well">
+                <div class="kpi-foot-meta">
+                  <small id="dashFailureRate">0% failure rate</small>
+                  <span class="kpi-foot-tag">Error rate</span>
+                </div>
+                <div class="kpi-meter" aria-hidden="true"><span id="dashFailedMeter" class="kpi-meter-fill"></span></div>
+              </div>
             </article>
           </div>
 

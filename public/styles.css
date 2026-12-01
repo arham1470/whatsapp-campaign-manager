@@ -1186,7 +1186,7 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
 }
 
 /* ================================
-   Six Upgraded KPI Stat Cards
+   Dashboard KPIs: Modern Bento Grid
    ================================ */
 .kpi-grid {
   display: grid;
@@ -1195,7 +1195,7 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
 
 .dashboard-kpis {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
   margin-bottom: 24px;
 }
 
@@ -1265,40 +1265,27 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   color: var(--coral-dark);
 }
 
+/* Dashboard KPI Card Surface & Semantic Palette */
 .dashboard-kpis .kpi-card {
   --kpi-accent: #059669;
-  --kpi-accent-end: #10b981;
+  --kpi-accent-end: #34d399;
   --kpi-soft: #ecfdf5;
-  --kpi-ring: rgba(5, 150, 105, 0.18);
-  --kpi-wash: rgba(5, 150, 105, 0.085);
+  --kpi-ring: rgba(5, 150, 105, 0.2);
+  --kpi-wash: rgba(16, 185, 129, 0.085);
   position: relative;
   overflow: hidden;
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
   gap: 16px;
-  min-height: 152px;
   padding: 20px 22px 18px;
-  border-radius: 20px;
+  border-radius: 22px;
   border: 1px solid var(--border);
   background:
-    radial-gradient(210px 130px at 96% -8%, var(--kpi-wash), transparent 70%),
+    radial-gradient(240px 150px at 96% -8%, var(--kpi-wash), transparent 68%),
     linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
   box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
-}
-
-.dashboard-kpis .kpi-card:before {
-  content: "";
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  top: 0;
-  height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: linear-gradient(90deg, var(--kpi-accent) 0%, var(--kpi-accent-end) 100%);
-  opacity: 0.72;
-  transition: opacity 0.22s var(--ease), left 0.22s var(--ease), right 0.22s var(--ease);
 }
 
 .dashboard-kpis .kpi-card:hover {
@@ -1307,13 +1294,7 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   box-shadow: var(--shadow-hover), 0 0 0 1px var(--kpi-ring);
 }
 
-.dashboard-kpis .kpi-card:hover:before {
-  opacity: 1;
-  left: 12px;
-  right: 12px;
-}
-
-.dashboard-kpis .kpi-card:nth-child(1) {
+.dashboard-kpis .kpi-card.is-emerald {
   --kpi-accent: #059669;
   --kpi-accent-end: #34d399;
   --kpi-soft: #ecfdf5;
@@ -1321,31 +1302,38 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   --kpi-wash: rgba(5, 150, 105, 0.09);
 }
 
-.dashboard-kpis .kpi-card:nth-child(2) {
+.dashboard-kpis .kpi-card.is-teal {
   --kpi-accent: #0d9488;
   --kpi-accent-end: #2dd4bf;
   --kpi-soft: #f0fdfa;
   --kpi-ring: rgba(13, 148, 136, 0.2);
-  --kpi-wash: rgba(13, 148, 136, 0.09);
+  --kpi-wash: rgba(13, 148, 136, 0.085);
 }
 
-.dashboard-kpis .kpi-card:nth-child(3) {
+.dashboard-kpis .kpi-card.is-blue {
   --kpi-accent: #2563eb;
   --kpi-accent-end: #60a5fa;
   --kpi-soft: #eff6ff;
-  --kpi-ring: rgba(37, 99, 235, 0.18);
+  --kpi-ring: rgba(37, 99, 235, 0.2);
   --kpi-wash: rgba(37, 99, 235, 0.08);
 }
 
-.dashboard-kpis .kpi-card:nth-child(4) {
-  --kpi-accent: #10b981;
+.dashboard-kpis .kpi-card.is-positive {
+  --kpi-accent: #059669;
   --kpi-accent-end: #34d399;
   --kpi-soft: #ecfdf5;
-  --kpi-ring: rgba(16, 185, 129, 0.22);
-  --kpi-wash: rgba(16, 185, 129, 0.1);
+  --kpi-ring: rgba(16, 185, 129, 0.24);
+  --kpi-wash: rgba(16, 185, 129, 0.13);
 }
 
-.dashboard-kpis .kpi-card:nth-child(5) {
+.dashboard-kpis .kpi-card.is-featured {
+  border-color: rgba(5, 150, 105, 0.2);
+  background:
+    radial-gradient(280px 175px at 96% -10%, rgba(16, 185, 129, 0.15), transparent 68%),
+    linear-gradient(155deg, #f3fcf8 0%, #ffffff 62%);
+}
+
+.dashboard-kpis .kpi-card.is-info {
   --kpi-accent: #0891b2;
   --kpi-accent-end: #22d3ee;
   --kpi-soft: #ecfeff;
@@ -1353,71 +1341,37 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   --kpi-wash: rgba(8, 145, 178, 0.085);
 }
 
-.dashboard-kpis .kpi-card:nth-child(6) {
+.dashboard-kpis .kpi-card.is-negative {
   --kpi-accent: #e11d48;
   --kpi-accent-end: #fb7185;
   --kpi-soft: #fff1f2;
-  --kpi-ring: rgba(244, 63, 94, 0.2);
+  --kpi-ring: rgba(225, 29, 72, 0.2);
   --kpi-wash: rgba(244, 63, 94, 0.085);
 }
 
-.dashboard-kpis .kpi-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.dashboard-kpis .kpi-title-group {
+/* Card Top Row: Identity + Radial Ring Gauge */
+.dashboard-kpis .kpi-top {
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.dashboard-kpis .kpi-title-stack {
+.dashboard-kpis .kpi-identity {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
-  gap: 1px;
-}
-
-.dashboard-kpis .kpi-label {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--text);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.dashboard-kpis .kpi-kicker {
-  font-size: 0.71rem;
-  font-weight: 500;
-  color: var(--muted);
-  line-height: 1.2;
-}
-
-.dashboard-kpis .kpi-tag {
-  flex-shrink: 0;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--kpi-soft);
-  color: var(--kpi-accent);
-  border: 1px solid var(--kpi-ring);
 }
 
 .dashboard-kpis .kpi-icon {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 40px;
-  border-radius: 12px;
-  background: var(--kpi-soft);
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #ffffff 0%, var(--kpi-soft) 100%);
   color: var(--kpi-accent);
-  box-shadow: inset 0 0 0 1px var(--kpi-ring), 0 6px 14px -6px var(--kpi-ring);
+  box-shadow: inset 0 0 0 1px var(--kpi-ring), 0 6px 14px -8px var(--kpi-ring);
   transition: transform 0.22s var(--ease);
 }
 
@@ -1431,42 +1385,132 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   stroke-width: 1.9;
 }
 
-.dashboard-kpis .kpi-body {
+.dashboard-kpis .kpi-title-stack {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
 }
 
-.dashboard-kpis .kpi-card strong {
-  font-size: clamp(1.9rem, 2.35vw, 2.35rem);
+.dashboard-kpis .kpi-label {
+  font-size: 0.94rem;
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  color: var(--text);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.dashboard-kpis .kpi-kicker {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.dashboard-kpis .kpi-ring {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+}
+
+.dashboard-kpis .kpi-ring-svg {
+  width: 48px;
+  height: 48px;
+  transform: rotate(-90deg);
+}
+
+.dashboard-kpis .kpi-ring-track {
+  fill: none;
+  stroke: rgba(15, 31, 25, 0.075);
+  stroke-width: 4;
+}
+
+.dashboard-kpis .kpi-ring-fill {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 119.38;
+  stroke-dashoffset: 119.38;
+  transition: stroke-dashoffset 0.6s var(--ease);
+}
+
+.dashboard-kpis .kpi-ring-val {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Primary Metric Typography */
+.dashboard-kpis .kpi-figure-row {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 2px 0;
+}
+
+.dashboard-kpis .kpi-figure-row strong {
+  font-size: clamp(2.05rem, 2.55vw, 2.55rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
   margin: 0;
 }
 
-.dashboard-kpis .kpi-card small {
+.dashboard-kpis .kpi-unit {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted-2);
+  letter-spacing: -0.01em;
+}
+
+/* Inset Footer Well */
+.dashboard-kpis .kpi-foot-well {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: var(--surface-2);
+  border: 1px solid rgba(15, 31, 25, 0.06);
+}
+
+.dashboard-kpis .kpi-card.is-featured .kpi-foot-well {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(5, 150, 105, 0.14);
+}
+
+.dashboard-kpis .kpi-foot-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dashboard-kpis .kpi-foot-well small {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-solid);
-  font-size: 0.73rem;
+  gap: 7px;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-2);
   line-height: 1.25;
   margin: 0;
-  max-width: 100%;
   font-variant-numeric: tabular-nums;
 }
 
-.dashboard-kpis .kpi-card small:before {
+.dashboard-kpis .kpi-foot-well small:before {
   content: "";
   width: 6px;
   height: 6px;
@@ -1475,29 +1519,32 @@ body.sidebar-collapsed .nav-item[data-tooltip]:hover:after {
   background: var(--kpi-accent);
 }
 
-.dashboard-kpis .kpi-card.is-positive small {
-  background: #ecfdf5;
-  border-color: #bbf7d0;
+.dashboard-kpis .kpi-card.is-positive .kpi-foot-well small {
   color: #047857;
 }
 
-.dashboard-kpis .kpi-card.is-info small {
-  background: #ecfeff;
-  border-color: #a5f3fc;
+.dashboard-kpis .kpi-card.is-info .kpi-foot-well small {
   color: #0e7490;
 }
 
-.dashboard-kpis .kpi-card.is-negative small {
-  background: var(--coral-soft);
-  border-color: #fecdd3;
+.dashboard-kpis .kpi-card.is-negative .kpi-foot-well small {
   color: #be123c;
+}
+
+.dashboard-kpis .kpi-foot-tag {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .dashboard-kpis .kpi-meter {
   width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: rgba(15, 31, 25, 0.06);
+  background: rgba(15, 31, 25, 0.065);
   overflow: hidden;
 }
 
@@ -3744,12 +3791,22 @@ select {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .dashboard-kpis {
+    gap: 14px;
+  }
+
   .campaign-layout {
     grid-template-columns: minmax(0, 1.4fr) minmax(285px, 0.8fr);
   }
 
   .hero-bg-mark {
     right: 210px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .dashboard-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3878,9 +3935,9 @@ select {
   }
 
   .dashboard-kpis .kpi-card {
-    min-height: 122px;
     padding: 16px 18px;
     gap: 14px;
+    border-radius: 18px;
   }
 
   .dashboard-grid {
@@ -3995,30 +4052,20 @@ select {
   }
 
   .dashboard-kpis .kpi-card {
-    min-height: 114px;
     padding: 14px;
     gap: 12px;
-    border-radius: 15px;
+    border-radius: 16px;
   }
 
-  .dashboard-kpis .kpi-head {
-    gap: 8px;
-  }
-
-  .dashboard-kpis .kpi-label {
-    font-size: 0.78rem;
-  }
-
-  .dashboard-kpis .kpi-kicker,
-  .dashboard-kpis .kpi-tag {
-    display: none;
+  .dashboard-kpis .kpi-identity {
+    gap: 9px;
   }
 
   .dashboard-kpis .kpi-icon {
     width: 34px;
     height: 34px;
     flex-basis: 34px;
-    border-radius: 9px;
+    border-radius: 10px;
   }
 
   .dashboard-kpis .kpi-icon svg {
@@ -4026,20 +4073,37 @@ select {
     height: 15px;
   }
 
-  .dashboard-kpis .kpi-body {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
+  .dashboard-kpis .kpi-label {
+    font-size: 0.82rem;
   }
 
-  .dashboard-kpis .kpi-card strong {
-    font-size: 1.5rem;
+  .dashboard-kpis .kpi-kicker,
+  .dashboard-kpis .kpi-foot-tag,
+  .dashboard-kpis .kpi-unit {
+    display: none;
   }
 
-  .dashboard-kpis .kpi-card small {
+  .dashboard-kpis .kpi-ring,
+  .dashboard-kpis .kpi-ring-svg {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  .dashboard-kpis .kpi-ring-val {
+    font-size: 0.58rem;
+  }
+
+  .dashboard-kpis .kpi-figure-row strong {
+    font-size: 1.6rem;
+  }
+
+  .dashboard-kpis .kpi-foot-well {
+    padding: 8px 10px;
+  }
+
+  .dashboard-kpis .kpi-foot-well small {
     font-size: 0.7rem;
-    padding: 3px 8px;
-    gap: 5px;
   }
 
   .monitor-kpis {
@@ -4220,18 +4284,14 @@ select {
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 420px) {
   .dashboard-kpis {
     grid-template-columns: 1fr;
   }
 
-  .dashboard-kpis .kpi-card {
-    min-height: 104px;
-  }
-
-  .dashboard-kpis .kpi-body {
-    flex-direction: row;
-    align-items: flex-end;
+  .dashboard-kpis .kpi-kicker,
+  .dashboard-kpis .kpi-unit {
+    display: inline;
   }
 }
 

@@ -33,6 +33,18 @@
     dashDeliveredMeter: $('dashDeliveredMeter'),
     dashReadMeter: $('dashReadMeter'),
     dashFailedMeter: $('dashFailedMeter'),
+    dashCampaignRatio: $('dashCampaignRatio'),
+    dashContactsRatio: $('dashContactsRatio'),
+    dashSentRatio: $('dashSentRatio'),
+    dashDeliveredRatio: $('dashDeliveredRatio'),
+    dashReadRatio: $('dashReadRatio'),
+    dashFailedRatio: $('dashFailedRatio'),
+    dashCampaignRing: $('dashCampaignRing'),
+    dashContactsRing: $('dashContactsRing'),
+    dashSentRing: $('dashSentRing'),
+    dashDeliveredRing: $('dashDeliveredRing'),
+    dashReadRing: $('dashReadRing'),
+    dashFailedRing: $('dashFailedRing'),
     performanceChart: $('performanceChart'),
     performanceLegend: $('performanceLegend'),
     healthBadge: $('healthBadge'),
@@ -312,19 +324,26 @@
     els.dashFailed.textContent = number(totals.failed);
     els.dashFailureRate.textContent = `${pct(totals.failed, totals.completed)} failure rate`;
 
-    const setMeter = (el, part, whole) => {
-      if (!el) return;
-      const ratio = whole > 0 ? Math.min(100, Math.max(part > 0 ? 6 : 0, Math.round((part / whole) * 100))) : 0;
-      el.style.width = `${ratio}%`;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 19;
+    const setGauge = (meterEl, ringEl, ratioEl, part, whole) => {
+      const exactRatio = whole > 0 ? Math.min(100, Math.max(0, Math.round((part / whole) * 100))) : 0;
+      const meterRatio = whole > 0 ? Math.min(100, Math.max(part > 0 ? 6 : 0, exactRatio)) : 0;
+      if (meterEl) meterEl.style.width = `${meterRatio}%`;
+      if (ringEl) {
+        const visualRatio = whole > 0 && part > 0 ? Math.max(4, exactRatio) : exactRatio;
+        ringEl.style.strokeDasharray = `${RING_CIRCUMFERENCE.toFixed(2)}`;
+        ringEl.style.strokeDashoffset = `${(RING_CIRCUMFERENCE * (1 - visualRatio / 100)).toFixed(2)}`;
+      }
+      if (ratioEl) ratioEl.textContent = `${exactRatio}%`;
     };
 
     const completedCampaigns = campaigns.filter((c) => c.status === 'completed' || c.status === 'running').length;
-    setMeter(els.dashCampaignMeter, completedCampaigns || (campaigns.length ? 1 : 0), campaigns.length);
-    setMeter(els.dashContactsMeter, totals.completed, totals.total);
-    setMeter(els.dashSentMeter, sent, totals.total);
-    setMeter(els.dashDeliveredMeter, delivered, sent);
-    setMeter(els.dashReadMeter, totals.read, delivered);
-    setMeter(els.dashFailedMeter, totals.failed, totals.completed);
+    setGauge(els.dashCampaignMeter, els.dashCampaignRing, els.dashCampaignRatio, completedCampaigns, campaigns.length);
+    setGauge(els.dashContactsMeter, els.dashContactsRing, els.dashContactsRatio, totals.completed, totals.total);
+    setGauge(els.dashSentMeter, els.dashSentRing, els.dashSentRatio, sent, totals.total);
+    setGauge(els.dashDeliveredMeter, els.dashDeliveredRing, els.dashDeliveredRatio, delivered, sent);
+    setGauge(els.dashReadMeter, els.dashReadRing, els.dashReadRatio, totals.read, delivered);
+    setGauge(els.dashFailedMeter, els.dashFailedRing, els.dashFailedRatio, totals.failed, totals.completed);
 
     renderPerformanceChart();
     renderHealth();
