@@ -24,6 +24,12 @@
     importInvalid: $('importInvalid'),
     importDuplicates: $('importDuplicates'),
     templateInput: $('templateInput'),
+    savedTemplateSelect: $('savedTemplateSelect'),
+    saveTemplateBtn: $('saveTemplateBtn'),
+    saveTemplateRow: $('saveTemplateRow'),
+    newTemplateName: $('newTemplateName'),
+    confirmSaveTemplateBtn: $('confirmSaveTemplateBtn'),
+    cancelSaveTemplateBtn: $('cancelSaveTemplateBtn'),
     characterCount: $('characterCount'),
     photoInput: $('photoInput'),
     photoDropzone: $('photoDropzone'),
@@ -45,6 +51,7 @@
 
   let sampleRecipient = { name: 'John', phone: '919876543210', variables: {} };
   let connectedNumber = '';
+  let savedTemplates = [];
 
   function renderTemplatePreview() {
     const raw = els.templateInput.value;
@@ -235,6 +242,69 @@
     }
   }
 
+  function renderSavedTemplatesSelect(selectedId = '') {
+    if (!els.savedTemplateSelect) return;
+    const options = savedTemplates
+      .map((t) => `<option value="${t.id.replace(/"/g, '&quot;')}">${t.name.replace(/[<>&]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[ch]))}</option>`)
+      .join('');
+    els.savedTemplateSelect.innerHTML = `<option value="">Load a saved template…</option>${options}`;
+    if (selectedId) els.savedTemplateSelect.value = selectedId;
+  }
+
+  function applySavedTemplate(id) {
+    const template = savedTemplates.find((t) => t.id === id);
+    if (!template) return;
+    els.templateInput.value = template.content;
+    renderTemplatePreview();
+    showToast(`Loaded template “${template.name}”.`);
+  }
+
+  async function loadSavedTemplates(preselectId = '') {
+    try {
+      const data = await apiJson('/api/templates');
+      savedTemplates = data.templates || [];
+      renderSavedTemplatesSelect(preselectId);
+      if (preselectId) {
+        applySavedTemplate(preselectId);
+      }
+    } catch {
+      // Non-fatal if library fails to load
+    }
+  }
+
+  async function saveCurrentAsTemplate() {
+    const content = els.templateInput.value.trim();
+    if (!content) {
+      showToast('Write a message template before saving.', 'error');
+      els.templateInput.focus();
+      return;
+    }
+    const name = els.newTemplateName.value.trim();
+    if (!name) {
+      showToast('Enter a name for the template.', 'error');
+      els.newTemplateName.focus();
+      return;
+    }
+
+    els.confirmSaveTemplateBtn.disabled = true;
+    try {
+      const data = await apiJson('/api/templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, content }),
+      });
+      savedTemplates.unshift(data.template);
+      renderSavedTemplatesSelect(data.template.id);
+      els.newTemplateName.value = '';
+      els.saveTemplateRow.hidden = true;
+      showToast(`Saved template “${data.template.name}”.`);
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      els.confirmSaveTemplateBtn.disabled = false;
+    }
+  }
+
   function updateTestSendStatus(snapshot) {
     connectedNumber = snapshot?.account?.number || '';
     if (els.useMyNumberBtn) {
@@ -249,6 +319,34 @@
   }
 
   els.templateInput.addEventListener('input', renderTemplatePreview);
+  els.savedTemplateSelect?.addEventListener('change', () => {
+    if (els.savedTemplateSelect.value) {
+      applySavedTemplate(els.savedTemplateSelect.value);
+    }
+  });
+  els.saveTemplateBtn?.addEventListener('click', () => {
+    if (!els.templateInput.value.trim()) {
+      showToast('Write a message template first before saving.', 'error');
+      els.templateInput.focus();
+      return;
+    }
+    els.saveTemplateRow.hidden = false;
+    if (!els.newTemplateName.value && els.campaignName.value.trim()) {
+      els.newTemplateName.value = els.campaignName.value.trim();
+    }
+    els.newTemplateName.focus();
+  });
+  els.cancelSaveTemplateBtn?.addEventListener('click', () => {
+    els.saveTemplateRow.hidden = true;
+    els.newTemplateName.value = '';
+  });
+  els.confirmSaveTemplateBtn?.addEventListener('click', saveCurrentAsTemplate);
+  els.newTemplateName?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveCurrentAsTemplate();
+    }
+  });
   document.querySelectorAll('.chip[data-var]').forEach((chip) => {
     chip.addEventListener('click', () => {
       const token = chip.dataset.var;
@@ -302,5 +400,7 @@
   els.createAndStartBtn.addEventListener('click', () => handleCreateCampaign(true));
 
   renderTemplatePreview();
+  const initialTemplateId = new URLSearchParams(window.location.search).get('template') || '';
+  loadSavedTemplates(initialTemplateId);
   initShared({ onStatus: updateTestSendStatus });
 })();

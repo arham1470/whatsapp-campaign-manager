@@ -10,6 +10,13 @@ const {
   getCampaignStats,
   exportCampaignCsv,
 } = require('./lib/campaignStore');
+const {
+  listTemplates,
+  getTemplate,
+  createTemplate,
+  updateTemplate,
+  deleteTemplate,
+} = require('./lib/libraryStore');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -38,6 +45,7 @@ const PAGE_ROUTES = {
   '/create': 'create.html',
   '/history': 'history.html',
   '/monitor': 'monitor.html',
+  '/templates': 'templates.html',
 };
 
 Object.entries(PAGE_ROUTES).forEach(([routePath, fileName]) => {
@@ -297,6 +305,54 @@ app.get('/api/campaigns/:id/stats', (req, res) => {
     return res.status(404).json({ error: 'Campaign not found.' });
   }
   res.json({ stats: getCampaignStats(campaign) });
+});
+
+// --- Saved message templates routes ---
+app.get('/api/templates', (_req, res) => {
+  res.json({ templates: listTemplates() });
+});
+
+app.get('/api/templates/:id', (req, res) => {
+  const template = getTemplate(req.params.id);
+  if (!template) {
+    return res.status(404).json({ error: 'Template not found.' });
+  }
+  res.json({ template });
+});
+
+app.post('/api/templates', (req, res) => {
+  try {
+    const template = createTemplate({
+      name: req.body?.name,
+      content: req.body?.content,
+    });
+    res.status(201).json({ template });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/templates/:id', (req, res) => {
+  try {
+    const template = updateTemplate(req.params.id, {
+      name: req.body?.name,
+      content: req.body?.content,
+    });
+    if (!template) {
+      return res.status(404).json({ error: 'Template not found.' });
+    }
+    res.json({ template });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/templates/:id', (req, res) => {
+  const deleted = deleteTemplate(req.params.id);
+  if (!deleted) {
+    return res.status(404).json({ error: 'Template not found.' });
+  }
+  res.json({ ok: true });
 });
 
 app.listen(PORT, () => {
