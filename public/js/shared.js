@@ -302,7 +302,7 @@ window.WAManager = (() => {
     });
   }
 
-  function connectEvents({ onStatus, onCampaign, onCampaignDeleted } = {}) {
+  function connectEvents({ onStatus, onCampaign, onCampaignDeleted, onAiConversation, onAiConfig } = {}) {
     const source = new EventSource('/api/events');
     source.addEventListener('status', (event) => {
       renderStatus(JSON.parse(event.data), onStatus);
@@ -315,6 +315,16 @@ window.WAManager = (() => {
     if (typeof onCampaignDeleted === 'function') {
       source.addEventListener('campaignDeleted', (event) => {
         onCampaignDeleted(JSON.parse(event.data));
+      });
+    }
+    if (typeof onAiConversation === 'function') {
+      source.addEventListener('aiConversation', (event) => {
+        onAiConversation(JSON.parse(event.data));
+      });
+    }
+    if (typeof onAiConfig === 'function') {
+      source.addEventListener('aiConfig', (event) => {
+        onAiConfig(JSON.parse(event.data));
       });
     }
     return source;

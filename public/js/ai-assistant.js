@@ -1,0 +1,665 @@
+(() => {
+  const {
+    $,
+    escapeHtml,
+    formatTime,
+    apiJson,
+    showToast,
+    askConfirmation,
+    badge,
+    initShared,
+  } = window.WAManager;
+
+  const COURSE_OUTLINE_TEMPLATE = `INTAKE STATUS: May 2026 Intake Open (Registration Deadline: ...)
+DURATION & SCHEDULE:
+- Duration: ...
+- Schedule: Weekday / Weekend / Online options
+
+ENTRY REQUIREMENTS:
+- ...
+
+COURSE MODULES & PRACTICAL TRAINING:
+- ...
+
+FEES & PAYMENT STRUCTURE:
+- Course Fee: ...
+- Registration Fee: ... (state if separate or included)
+- Certificate / Exam Fee: ...
+- Total Payable: ...
+- Installment Plan: ...
+
+AWARDING BODY & RECOGNITION:
+- ...
+
+CAREER OPPORTUNITIES:
+- ...
+
+REGISTRATION STEPS & REQUIRED DOCUMENTS:
+- ...
+
+NEEDS STAFF CONFIRMATION (DO NOT GUESS):
+- ...`;
+
+  const state = {
+    config: null,
+    courses: [],
+    conversations: [],
+    editingCourseId: null,
+    selectedChatId: null,
+    simHistory: [],
+  };
+
+  // --- Tabs ---
+  document.querySelectorAll('.ai-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.ai-tab-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      document.querySelectorAll('.ai-tab-panel').forEach((panel) => {
+        panel.hidden = panel.id !== `tab-${target}`;
+      });
+    });
+  });
+
+  // --- Master Auto-Reply Switch ---
+  const masterToggle = $('masterAutoReplyToggle');
+  const masterLabel = $('masterAutoReplyLabel');
+
+  function renderMasterSwitch() {
+    const enabled = Boolean(state.config?.enabled);
+    masterToggle.checked = enabled;
+    masterLabel.textContent = enabled ? 'Auto-Reply ON' : 'Auto-Reply OFF';
+  }
+
+  masterToggle.addEventListener('change', async () => {
+    const wantEnabled = masterToggle.checked;
+    if (wantEnabled && !state.config?.hasApiKey) {
+      masterToggle.checked = false;
+      showToast('Add and save your AI API key in "AI API & Prompt Settings" first.', 'error');
+      return;
+    }
+    try {
+      const res = await apiJson('/api/ai/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: wantEnabled }),
+      });
+      state.config = res.config;
+      renderMasterSwitch();
+      showToast(wantEnabled ? 'AI Auto-Reply is now ON.' : 'AI Auto-Reply turned OFF.');
+    } catch (err) {
+      masterToggle.checked = !wantEnabled;
+      showToast(err.message, 'error');
+    }
+  });
+
+  // --- Courses Tab ---
+  const courseEls = {
+    formTitle: $('courseFormTitle'),
+    form: $('courseForm'),
+    titleInput: $('courseTitleInput'),
+    statusSelect: $('courseStatusSelect'),
+    detailsInput: $('courseDetailsInput'),
+    brochureInput: $('courseBrochureInput'),
+    existingBrochureRow: $('existingBrochureRow'),
+    existingBrochureLink: $('existingBrochureLink'),
+    removeBrochureCheck: $('removeBrochureCheck'),
+    cancelBtn: $('cancelCourseEditBtn'),
+    saveBtn: $('saveCourseBtn'),
+    searchInput: $('courseSearchInput'),
+    filterSelect: $('courseFilterSelect'),
+    list: $('coursesList'),
+    openBadge: $('openCoursesBadge'),
+  };
+
+  $('insertCourseTemplateBtn').addEventListener('click', () => {
+    if (courseEls.detailsInput.value.trim() && !confirm('Replace current course text with the outline template?')) {
+      return;
+    }
+    courseEls.detailsInput.value = COURSE_OUTLINE_TEMPLATE;
+    courseEls.detailsInput.focus();
+  });
+
+  function resetCourseForm() {
+    state.editingCourseId = null;
+    courseEls.formTitle.textContent = 'Add course details';
+    courseEls.saveBtn.textContent = 'Save course';
+    courseEls.cancelBtn.hidden = true;
+    courseEls.form.reset();
+    courseEls.existingBrochureRow.hidden = true;
+    courseEls.removeBrochureCheck.checked = false;
+  }
+
+  function startEditCourse(course) {
+    state.editingCourseId = course.id;
+    courseEls.formTitle.textContent = 'Edit course details';
+    courseEls.saveBtn.textContent = 'Update course';
+    courseEls.cancelBtn.hidden = false;
+    courseEls.titleInput.value = course.title;
+    courseEls.statusSelect.value = course.status || 'open';
+    courseEls.detailsInput.value = course.details;
+    courseEls.brochureInput.value = '';
+    courseEls.removeBrochureCheck.checked = false;
+    if (course.brochure?.url) {
+      courseEls.existingBrochureLink.href = course.brochure.url;
+      courseEls.existingBrochureLink.textContent = course.brochure.originalName || 'View current brochure';
+      courseEls.existingBrochureRow.hidden = false;
+    } else {
+      courseEls.existingBrochureRow.hidden = true;
+    }
+    courseEls.titleInput.focus();
+  }
+
+  function renderCourses() {
+    const openCount = state.courses.filter((c) => c.status === 'open' || c.status === 'upcoming').length;
+    courseEls.openBadge.textContent = `${openCount} active`;
+
+    const query = courseEls.searchInput.value.trim().toLowerCase();
+    const statusFilter = courseEls.filterSelect.value;
+
+    const filtered = state.courses.filter((c) => {
+      if (statusFilter !== 'all' && c.status !== statusFilter) return false;
+      if (!query) return true;
+      return c.title.toLowerCase().includes(query) || c.details.toLowerCase().includes(query);
+    });
+
+    if (!filtered.length) {
+      courseEls.list.innerHTML = state.courses.length
+        ? '<div class="library-empty">No courses match your filter.</div>'
+        : '<div class="library-empty">No courses added yet. Add your currently open courses as plain text on the left.</div>';
+      return;
+    }
+
+    courseEls.list.innerHTML = filtered
+      .map((c) => {
+        const brochureHtml = c.brochure?.url
+          ? `<a class="tag-pill" href="${escapeHtml(c.brochure.url)}" target="_blank" rel="noopener">Brochure attached</a>`
+          : '';
+        const nextStatus = c.status === 'closed' ? 'open' : 'closed';
+        const toggleLabel = c.status === 'closed' ? 'Mark Open' : 'Mark Closed';
+        return `
+          <article class="library-item">
+            <div class="library-item-head">
+              <div>
+                <h4>${escapeHtml(c.title)} ${badge(c.status)}</h4>
+                <span class="subtle">Updated ${formatTime(c.updatedAt || c.createdAt)}</span>
+              </div>
+              <div class="library-item-actions">
+                <button class="btn btn-secondary btn-sm" type="button" data-action="toggle-status" data-next="${nextStatus}" data-id="${escapeHtml(c.id)}">${toggleLabel}</button>
+                <button class="btn btn-secondary btn-sm" type="button" data-action="edit" data-id="${escapeHtml(c.id)}">Edit</button>
+                <button class="icon-btn danger-icon" type="button" data-action="delete" data-id="${escapeHtml(c.id)}" title="Delete course"><svg><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+            <p class="library-item-preview">${escapeHtml(c.details)}</p>
+            ${brochureHtml ? `<div class="library-tags">${brochureHtml}</div>` : ''}
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  async function loadCourses() {
+    const res = await apiJson('/api/ai/courses');
+    state.courses = res.courses || [];
+    renderCourses();
+  }
+
+  courseEls.cancelBtn.addEventListener('click', resetCourseForm);
+  courseEls.searchInput.addEventListener('input', renderCourses);
+  courseEls.filterSelect.addEventListener('change', renderCourses);
+
+  courseEls.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData();
+    formData.append('title', courseEls.titleInput.value.trim());
+    formData.append('status', courseEls.statusSelect.value);
+    formData.append('details', courseEls.detailsInput.value.trim());
+    if (courseEls.brochureInput.files?.[0]) {
+      formData.append('brochure', courseEls.brochureInput.files[0]);
+    }
+    if (state.editingCourseId && courseEls.removeBrochureCheck.checked) {
+      formData.append('removeBrochure', 'true');
+    }
+
+    courseEls.saveBtn.disabled = true;
+    try {
+      const url = state.editingCourseId ? `/api/ai/courses/${state.editingCourseId}` : '/api/ai/courses';
+      const method = state.editingCourseId ? 'PUT' : 'POST';
+      await apiJson(url, { method, body: formData });
+      showToast(state.editingCourseId ? 'Course updated.' : 'Course added to knowledge base.');
+      resetCourseForm();
+      await loadCourses();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      courseEls.saveBtn.disabled = false;
+    }
+  });
+
+  courseEls.list.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const action = btn.dataset.action;
+    const course = state.courses.find((c) => c.id === id);
+    if (!course) return;
+
+    if (action === 'edit') {
+      startEditCourse(course);
+    } else if (action === 'toggle-status') {
+      try {
+        await apiJson(`/api/ai/courses/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: btn.dataset.next }),
+        });
+        await loadCourses();
+        showToast(`“${course.title}” marked as ${btn.dataset.next}.`);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    } else if (action === 'delete') {
+      askConfirmation({
+        title: 'Delete course?',
+        message: `“${course.title}” will be removed from the AI knowledge base.`,
+        confirmLabel: 'Delete course',
+        onConfirm: async () => {
+          try {
+            await apiJson(`/api/ai/courses/${id}`, { method: 'DELETE' });
+            if (state.editingCourseId === id) resetCourseForm();
+            await loadCourses();
+            showToast('Course deleted.');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        },
+      });
+    }
+  });
+
+  // --- Live Inbox Tab ---
+  const inboxEls = {
+    list: $('inboxList'),
+    alertBadge: $('inboxAlertBadge'),
+    emptyState: $('inboxEmptyState'),
+    threadWrap: $('inboxThreadWrap'),
+    threadTitle: $('threadTitle'),
+    threadMeta: $('threadMeta'),
+    threadAlertNote: $('threadAlertNote'),
+    threadMessages: $('threadMessages'),
+    togglePauseBtn: $('togglePauseChatBtn'),
+    deleteChatBtn: $('deleteChatBtn'),
+    manualReplyForm: $('manualReplyForm'),
+    manualReplyInput: $('manualReplyInput'),
+    manualReplyBtn: $('manualReplyBtn'),
+  };
+
+  function isConvoPaused(convo) {
+    if (!convo) return false;
+    if (convo.aiPaused) return true;
+    if (convo.aiPausedUntil) {
+      const t = new Date(convo.aiPausedUntil).getTime();
+      if (!Number.isNaN(t) && t > Date.now()) return true;
+    }
+    return false;
+  }
+
+  function renderInboxList() {
+    const alertCount = state.conversations.filter((c) => c.needsHuman).length;
+    inboxEls.alertBadge.textContent = alertCount ? `${alertCount} need staff` : String(state.conversations.length);
+    inboxEls.alertBadge.classList.toggle('is-alert', alertCount > 0);
+
+    if (!state.conversations.length) {
+      inboxEls.list.innerHTML = '<div class="library-empty">No incoming WhatsApp inquiries tracked yet.</div>';
+      return;
+    }
+
+    inboxEls.list.innerHTML = state.conversations
+      .map((c) => {
+        const lastMsg = c.messages?.[c.messages.length - 1];
+        const preview = lastMsg ? lastMsg.text : 'No messages';
+        const selected = state.selectedChatId === c.chatId ? 'is-selected' : '';
+        const paused = isConvoPaused(c);
+        return `
+          <button class="ai-chat-row ${selected}" type="button" data-chat-id="${escapeHtml(c.chatId)}">
+            <div class="ai-chat-row-top">
+              <strong>${escapeHtml(c.name || c.phone || c.chatId)}</strong>
+              ${c.needsHuman ? badge('needs_human') : badge(c.leadStage || 'new')}
+            </div>
+            <div class="ai-chat-row-preview">${escapeHtml(preview)}</div>
+            <div class="subtle" style="font-size:0.72rem;display:flex;justify-content:space-between;">
+              <span>+${escapeHtml(c.phone || '')}</span>
+              <span>${paused ? 'AI Paused' : formatTime(c.lastMessageAt)}</span>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  function renderSelectedThread() {
+    const convo = state.conversations.find((c) => c.chatId === state.selectedChatId);
+    if (!convo) {
+      inboxEls.emptyState.hidden = false;
+      inboxEls.threadWrap.hidden = true;
+      return;
+    }
+
+    inboxEls.emptyState.hidden = true;
+    inboxEls.threadWrap.hidden = false;
+
+    const paused = isConvoPaused(convo);
+    inboxEls.threadTitle.textContent = convo.name ? `${convo.name} (+${convo.phone})` : `+${convo.phone}`;
+    inboxEls.threadMeta.innerHTML = [
+      badge(convo.leadStage || 'new'),
+      paused ? '<span class="tag-pill">AI Paused</span>' : '<span class="tag-pill">AI Active</span>',
+      convo.campaignContext ? `<span class="tag-pill">Replied to Campaign</span>` : '',
+    ]
+      .filter(Boolean)
+      .join('');
+
+    if (convo.needsHuman) {
+      inboxEls.threadAlertNote.textContent = `Staff attention suggested: ${convo.needsHumanReason || 'Student requested registration or confirmation'}`;
+      inboxEls.threadAlertNote.hidden = false;
+    } else {
+      inboxEls.threadAlertNote.hidden = true;
+    }
+
+    inboxEls.togglePauseBtn.textContent = paused ? 'Resume AI' : 'Pause AI';
+
+    inboxEls.threadMessages.innerHTML = (convo.messages || [])
+      .map((m) => {
+        const cls = m.role === 'user' ? 'is-user' : m.source === 'manual' ? 'is-manual' : 'is-assistant';
+        const who = m.role === 'user' ? 'Student' : m.source === 'manual' ? 'Staff (Manual)' : 'AI Ambassador';
+        return `
+          <div class="ai-bubble ${cls}">
+            ${escapeHtml(m.text)}
+            <span class="ai-bubble-meta">${who} • ${formatTime(m.timestamp)}</span>
+          </div>
+        `;
+      })
+      .join('');
+    inboxEls.threadMessages.scrollTop = inboxEls.threadMessages.scrollHeight;
+  }
+
+  async function loadConversations() {
+    const res = await apiJson('/api/ai/conversations');
+    state.conversations = res.conversations || [];
+    renderInboxList();
+    renderSelectedThread();
+  }
+
+  inboxEls.list.addEventListener('click', (e) => {
+    const row = e.target.closest('button[data-chat-id]');
+    if (!row) return;
+    state.selectedChatId = row.dataset.chatId;
+    renderInboxList();
+    renderSelectedThread();
+  });
+
+  inboxEls.togglePauseBtn.addEventListener('click', async () => {
+    const convo = state.conversations.find((c) => c.chatId === state.selectedChatId);
+    if (!convo) return;
+    const paused = isConvoPaused(convo);
+    const endpoint = paused ? 'resume' : 'pause';
+    try {
+      const res = await apiJson(`/api/ai/conversations/${encodeURIComponent(convo.chatId)}/${endpoint}`, {
+        method: 'POST',
+      });
+      upsertLocalConvo(res.conversation);
+      showToast(paused ? 'AI auto-reply resumed for this student.' : 'AI auto-reply paused for this student.');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  });
+
+  inboxEls.deleteChatBtn.addEventListener('click', () => {
+    const convo = state.conversations.find((c) => c.chatId === state.selectedChatId);
+    if (!convo) return;
+    askConfirmation({
+      title: 'Delete conversation log?',
+      message: `Remove stored AI conversation history for ${convo.name || convo.phone}?`,
+      confirmLabel: 'Delete',
+      onConfirm: async () => {
+        await apiJson(`/api/ai/conversations/${encodeURIComponent(convo.chatId)}`, { method: 'DELETE' });
+        state.selectedChatId = null;
+        await loadConversations();
+        showToast('Conversation deleted.');
+      },
+    });
+  });
+
+  inboxEls.manualReplyForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!state.selectedChatId) return;
+    const text = inboxEls.manualReplyInput.value.trim();
+    if (!text) return;
+    inboxEls.manualReplyBtn.disabled = true;
+    try {
+      const res = await apiJson(`/api/ai/conversations/${encodeURIComponent(state.selectedChatId)}/reply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      inboxEls.manualReplyInput.value = '';
+      upsertLocalConvo(res.conversation);
+      showToast('Manual WhatsApp reply sent (AI paused for this chat).');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      inboxEls.manualReplyBtn.disabled = false;
+    }
+  });
+
+  function upsertLocalConvo(convo) {
+    if (!convo) return;
+    const idx = state.conversations.findIndex((c) => c.chatId === convo.chatId);
+    if (idx === -1) state.conversations.unshift(convo);
+    else state.conversations[idx] = convo;
+    state.conversations.sort(
+      (a, b) => new Date(b.lastMessageAt || 0) - new Date(a.lastMessageAt || 0)
+    );
+    renderInboxList();
+    renderSelectedThread();
+  }
+
+  // --- Test Simulator Tab ---
+  const simEls = {
+    messages: $('simMessages'),
+    debugMeta: $('simDebugMeta'),
+    form: $('simForm'),
+    input: $('simInput'),
+    sendBtn: $('simSendBtn'),
+    resetBtn: $('simResetBtn'),
+  };
+
+  function renderSimulator() {
+    if (!state.simHistory.length) {
+      simEls.messages.innerHTML =
+        '<div class="library-empty">Send a test student message below (e.g. "Hi, what courses are open?" or "How much is the QS course?").</div>';
+      simEls.debugMeta.textContent = '';
+      return;
+    }
+    simEls.messages.innerHTML = state.simHistory
+      .map(
+        (m) => `
+        <div class="ai-bubble ${m.role === 'user' ? 'is-user' : 'is-assistant'}">
+          ${escapeHtml(m.text)}
+          <span class="ai-bubble-meta">${m.role === 'user' ? 'Simulated Student' : 'AI Ambassador'}</span>
+        </div>`
+      )
+      .join('');
+    simEls.messages.scrollTop = simEls.messages.scrollHeight;
+  }
+
+  simEls.resetBtn.addEventListener('click', () => {
+    state.simHistory = [];
+    renderSimulator();
+  });
+
+  simEls.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = simEls.input.value.trim();
+    if (!text) return;
+    state.simHistory.push({ role: 'user', text });
+    simEls.input.value = '';
+    renderSimulator();
+
+    simEls.sendBtn.disabled = true;
+    try {
+      const res = await apiJson('/api/ai/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: state.simHistory }),
+      });
+      state.simHistory.push({ role: 'assistant', text: res.replyText });
+      renderSimulator();
+      simEls.debugMeta.textContent = `Detected Stage: ${res.meta?.stage} | Needs Human: ${
+        res.meta?.needsHuman ? `YES (${res.meta.reason || 'review'})` : 'No'
+      }${res.meta?.brochureCourseId ? ` | Would attach brochure: ${res.meta.brochureCourseId}` : ''}`;
+    } catch (err) {
+      state.simHistory.pop();
+      renderSimulator();
+      showToast(err.message, 'error');
+    } finally {
+      simEls.sendBtn.disabled = false;
+    }
+  });
+
+  // --- Settings & Master Prompt Tab ---
+  const cfgEls = {
+    form: $('aiConfigForm'),
+    provider: $('aiProviderSelect'),
+    model: $('aiModelInput'),
+    apiKey: $('aiApiKeyInput'),
+    apiKeyStatus: $('apiKeyStatusBadge'),
+    baseUrlField: $('aiBaseUrlField'),
+    baseUrl: $('aiBaseUrlInput'),
+    campusName: $('campusNameInput'),
+    campusInfo: $('campusInfoInput'),
+    debounceSec: $('debounceSecInput'),
+    humanPauseHours: $('humanPauseHoursInput'),
+    whitelistOnly: $('whitelistOnlyCheck'),
+    whitelistNumbers: $('whitelistNumbersInput'),
+    ignoreGroups: $('ignoreGroupsCheck'),
+    sendTyping: $('sendTypingCheck'),
+    saveBtn: $('saveAiConfigBtn'),
+    promptInput: $('masterPromptInput'),
+    savePromptBtn: $('savePromptBtn'),
+  };
+
+  function syncProviderUi() {
+    cfgEls.baseUrlField.hidden = cfgEls.provider.value !== 'openai_compatible';
+  }
+
+  cfgEls.provider.addEventListener('change', () => {
+    syncProviderUi();
+    if (cfgEls.provider.value === 'gemini' && cfgEls.model.value.startsWith('gpt-')) {
+      cfgEls.model.value = 'gemini-2.5-flash';
+    } else if (cfgEls.provider.value === 'openai' && cfgEls.model.value.startsWith('gemini')) {
+      cfgEls.model.value = 'gpt-4o-mini';
+    }
+  });
+
+  function renderConfigForm() {
+    const c = state.config;
+    if (!c) return;
+    renderMasterSwitch();
+    cfgEls.provider.value = c.provider || 'gemini';
+    cfgEls.model.value = c.model || 'gemini-2.5-flash';
+    cfgEls.baseUrl.value = c.baseUrl || '';
+    cfgEls.campusName.value = c.campusName || '';
+    cfgEls.campusInfo.value = c.campusInfo || '';
+    cfgEls.debounceSec.value = c.debounceSec ?? 4;
+    cfgEls.humanPauseHours.value = c.humanPauseHours ?? 12;
+    cfgEls.whitelistOnly.checked = Boolean(c.whitelistOnly);
+    cfgEls.whitelistNumbers.value = c.whitelistNumbers || '';
+    cfgEls.ignoreGroups.checked = c.ignoreGroups !== false;
+    cfgEls.sendTyping.checked = c.sendTyping !== false;
+    cfgEls.apiKey.value = '';
+    cfgEls.apiKeyStatus.textContent = c.hasApiKey
+      ? `(Configured via ${c.apiKeySource}: ${c.apiKeyMasked})`
+      : '(Not configured)';
+    syncProviderUi();
+  }
+
+  async function loadConfigAndPrompt() {
+    const [cfgRes, promptRes] = await Promise.all([
+      apiJson('/api/ai/config'),
+      apiJson('/api/ai/prompt'),
+    ]);
+    state.config = cfgRes.config;
+    renderConfigForm();
+    cfgEls.promptInput.value = promptRes.content || '';
+  }
+
+  cfgEls.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    cfgEls.saveBtn.disabled = true;
+    try {
+      const payload = {
+        provider: cfgEls.provider.value,
+        model: cfgEls.model.value.trim(),
+        baseUrl: cfgEls.baseUrl.value.trim(),
+        campusName: cfgEls.campusName.value.trim(),
+        campusInfo: cfgEls.campusInfo.value,
+        debounceSec: Number(cfgEls.debounceSec.value) || 4,
+        humanPauseHours: Number(cfgEls.humanPauseHours.value) ?? 12,
+        whitelistOnly: cfgEls.whitelistOnly.checked,
+        whitelistNumbers: cfgEls.whitelistNumbers.value,
+        ignoreGroups: cfgEls.ignoreGroups.checked,
+        sendTyping: cfgEls.sendTyping.checked,
+      };
+      if (cfgEls.apiKey.value.trim()) {
+        payload.apiKey = cfgEls.apiKey.value.trim();
+      }
+      const res = await apiJson('/api/ai/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      state.config = res.config;
+      renderConfigForm();
+      showToast('AI settings saved.');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      cfgEls.saveBtn.disabled = false;
+    }
+  });
+
+  cfgEls.savePromptBtn.addEventListener('click', async () => {
+    cfgEls.savePromptBtn.disabled = true;
+    try {
+      await apiJson('/api/ai/prompt', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: cfgEls.promptInput.value }),
+      });
+      showToast('Master prompt (prompt/prompt.md) saved.');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      cfgEls.savePromptBtn.disabled = false;
+    }
+  });
+
+  (async function init() {
+    await initShared({
+      onAiConversation: (payload) => {
+        if (payload?.conversation) upsertLocalConvo(payload.conversation);
+      },
+      onAiConfig: (payload) => {
+        if (payload?.config) {
+          state.config = payload.config;
+          renderConfigForm();
+        }
+      },
+    });
+
+    try {
+      await Promise.all([loadConfigAndPrompt(), loadCourses(), loadConversations()]);
+    } catch (err) {
+      showToast(`Could not load AI Ambassador data: ${err.message}`, 'error');
+    }
+  })();
+})();

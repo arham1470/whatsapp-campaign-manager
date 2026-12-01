@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Manage open course plain-text details, AI Campus Marketing Ambassador settings, live inbox, and simulator." />
+  <title>WAManager — AI Ambassador</title>
+  <link rel="icon" type="image/png" href="/assets/wamanager-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <script>try{if(localStorage.getItem('wa_sidebar_collapsed')==='true')document.body.classList.add('sidebar-collapsed')}catch{}</script>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-template" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-contacts" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6M2 13h2M20 13h2"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7h-5V2M4 17h5v5"/><path d="M18.4 18.4A9 9 0 0 1 4 17M5.6 5.6A9 9 0 0 1 20 7"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 11v5M14 11v5"/></symbol>
+  </svg>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <a class="brand-link" href="/">
+          <span class="brand-logo-tile">
+            <img class="brand-logo-mark" src="/assets/logo-only.png" alt="WAManager" />
+            <i class="brand-live-dot" aria-hidden="true"></i>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title-row">
+              <strong>WAManager</strong>
+              <em class="brand-pill">v1.0</em>
+            </span>
+            <span class="brand-sub">Campaign Workspace</span>
+          </span>
+        </a>
+        <button id="sidebarCollapse" class="icon-btn sidebar-collapse" type="button" title="Collapse sidebar" aria-label="Collapse sidebar"><svg><use href="#i-chevron"/></svg></button>
+      </div>
+      <nav class="nav-list">
+        <p class="nav-label">Workspace</p>
+        <a class="nav-item" href="/dashboard" data-tooltip="Dashboard"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+        <a class="nav-item" href="/create" data-tooltip="New campaign"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
+        <a class="nav-item" href="/history" data-tooltip="Campaign history"><svg><use href="#i-history"/></svg><span>Campaign history</span></a>
+        <a class="nav-item" href="/monitor" data-tooltip="Message tracking"><svg><use href="#i-send"/></svg><span>Message tracking</span></a>
+        <a class="nav-item" href="/templates" data-tooltip="Templates"><svg><use href="#i-template"/></svg><span>Templates</span></a>
+        <a class="nav-item" href="/contacts" data-tooltip="Contact lists"><svg><use href="#i-contacts"/></svg><span>Contact lists</span></a>
+        <a class="nav-item is-active" href="/ai" aria-current="page" data-tooltip="AI Ambassador"><svg><use href="#i-bot"/></svg><span>AI Ambassador</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-help">
+          <span class="sidebar-help-icon">?</span>
+          <div><strong>Setup &amp; docs</strong><span>Review campaign setup tips in doc.md</span></div>
+        </div>
+        <div class="sidebar-meta-row">
+          <span class="version">WAManager v1.0</span>
+          <span class="sidebar-status-tag"><i></i>Live SSE</span>
+        </div>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-menu" type="button" aria-label="Open navigation"><svg><use href="#i-menu"/></svg></button>
+          <div class="page-heading">
+            <p id="pageEyebrow" class="eyebrow">Automation</p>
+            <h1 id="pageTitle">AI Campus Ambassador</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div id="connectionPill" class="connection-pill status-initializing"><span class="status-dot"></span><span id="connectionText">Connecting</span></div>
+          <div id="accountBlock" class="account-block" hidden><span class="avatar" id="accountAvatar">WA</span><div><strong id="accountName">WhatsApp</strong><span id="accountLabel"></span></div></div>
+          <button id="restartBtn" class="icon-btn" type="button" title="Restart WhatsApp session" aria-label="Restart WhatsApp session"><svg><use href="#i-refresh"/></svg></button>
+          <button id="logoutBtn" class="icon-btn danger-icon" type="button" title="Log out of WhatsApp" aria-label="Log out of WhatsApp"><svg><use href="#i-logout"/></svg></button>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <a class="btn btn-primary topbar-create" href="/create"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
+        </div>
+      </header>
+      <main class="content">
+        <section id="qrBanner" class="qr-banner" hidden>
+          <div class="qr-copy">
+            <span class="qr-kicker">ACTION REQUIRED</span>
+            <h2>Connect your WhatsApp account</h2>
+            <p>Open WhatsApp on your phone, choose <strong>Linked devices</strong>, then scan this code.</p>
+          </div>
+          <div class="qr-frame"><img id="qrImage" alt="QR code to link WhatsApp" /></div>
+        </section>
+
+        <section class="view is-active">
+          <div class="section-intro create-intro">
+            <div class="create-intro-main">
+              <span class="create-intro-icon" aria-hidden="true"><svg><use href="#i-bot"/></svg></span>
+              <div class="create-intro-copy">
+                <h2>Campus Marketing Ambassador Auto-Reply</h2>
+                <p>Replies to incoming WhatsApp messages strictly using <code>prompt/prompt.md</code> and your currently open plain-text course details.</p>
+              </div>
+            </div>
+            <div class="ai-header-controls">
+              <label class="ai-status-toggle" for="masterAutoReplyToggle">
+                <input id="masterAutoReplyToggle" type="checkbox" />
+                <span id="masterAutoReplyLabel">Auto-Reply OFF</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ai-tabs" role="tablist">
+            <button class="ai-tab-btn is-active" type="button" data-tab="courses">
+              Available Courses <span id="openCoursesBadge" class="ai-tab-badge">0 open</span>
+            </button>
+            <button class="ai-tab-btn" type="button" data-tab="inbox">
+              Live AI Inbox <span id="inboxAlertBadge" class="ai-tab-badge">0</span>
+            </button>
+            <button class="ai-tab-btn" type="button" data-tab="simulator">
+              Test Simulator
+            </button>
+            <button class="ai-tab-btn" type="button" data-tab="settings">
+              AI API &amp; Prompt Settings
+            </button>
+          </div>
+
+          <!-- TAB 1: PLAIN-TEXT COURSES -->
+          <div id="tab-courses" class="ai-tab-panel">
+            <div class="library-layout">
+              <article class="card library-editor-card">
+                <div class="card-heading">
+                  <div>
+                    <h3 id="courseFormTitle">Add course details</h3>
+                    <p>Store full course details as plain text. Only <strong>Open</strong> &amp; <strong>Upcoming</strong> courses are promoted by AI.</p>
+                  </div>
+                </div>
+                <form id="courseForm" class="library-form">
+                  <div class="field">
+                    <label for="courseTitleInput">Course title</label>
+                    <input id="courseTitleInput" type="text" placeholder="e.g. Diploma in Quantity Surveying" required />
+                  </div>
+                  <div class="field">
+                    <label for="courseStatusSelect">Intake availability</label>
+                    <select id="courseStatusSelect">
+                      <option value="open">Open (Currently accepting registrations)</option>
+                      <option value="upcoming">Upcoming (Announcing next intake)</option>
+                      <option value="closed">Closed (Hidden from promotions)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <div class="label-row">
+                      <label for="courseDetailsInput">Full course details (plain text)</label>
+                      <button id="insertCourseTemplateBtn" class="text-btn btn-xs" type="button">Insert clean outline</button>
+                    </div>
+                    <textarea id="courseDetailsInput" rows="12" placeholder="Paste all verified details: duration, schedule, modules, exact fees, total payable, installments, entry requirements, intake dates, location, and what needs staff confirmation..." required></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="courseBrochureInput">Optional flyer / PDF brochure</label>
+                    <input id="courseBrochureInput" type="file" accept="image/*,application/pdf" />
+                    <div id="existingBrochureRow" class="subtle" hidden>
+                      Current file: <a id="existingBrochureLink" href="#" target="_blank" rel="noopener">View</a>
+                      <label class="ai-checkbox-row" style="margin-top:6px;">
+                        <input id="removeBrochureCheck" type="checkbox" /> Remove current brochure
+                      </label>
+                    </div>
+                  </div>
+                  <div class="library-form-actions">
+                    <button id="cancelCourseEditBtn" class="btn btn-secondary btn-sm" type="button" hidden>Cancel</button>
+                    <button id="saveCourseBtn" class="btn btn-primary btn-sm" type="submit">Save course</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="card library-list-card">
+                <div class="filter-bar">
+                  <div class="search-box">
+                    <svg><use href="#i-search"/></svg>
+                    <input id="courseSearchInput" type="search" placeholder="Search courses..." />
+                  </div>
+                  <select id="courseFilterSelect" aria-label="Filter courses by status">
+                    <option value="all">All statuses</option>
+                    <option value="open">Open only</option>
+                    <option value="upcoming">Upcoming only</option>
+                    <option value="closed">Closed only</option>
+                  </select>
+                </div>
+                <div id="coursesList" class="library-items"></div>
+              </article>
+            </div>
+          </div>
+
+          <!-- TAB 2: LIVE AI INBOX -->
+          <div id="tab-inbox" class="ai-tab-panel" hidden>
+            <div class="ai-chat-shell">
+              <article class="card ai-chat-list-card">
+                <div class="card-heading">
+                  <div>
+                    <h3>Student inquiries</h3>
+                    <p>Auto-pauses when you reply manually from phone or here</p>
+                  </div>
+                </div>
+                <div id="inboxList" class="ai-chat-list"></div>
+              </article>
+
+              <article class="card ai-chat-thread-card">
+                <div id="inboxEmptyState" class="library-empty">
+                  Select a student conversation on the left to view messages, pause/resume AI, or send a manual reply.
+                </div>
+                <div id="inboxThreadWrap" hidden>
+                  <div class="library-item-head">
+                    <div>
+                      <h3 id="threadTitle" style="margin:0 0 4px;">Student</h3>
+                      <div id="threadMeta" class="library-tags"></div>
+                    </div>
+                    <div class="library-item-actions">
+                      <button id="togglePauseChatBtn" class="btn btn-secondary btn-sm" type="button">Pause AI</button>
+                      <button id="deleteChatBtn" class="icon-btn danger-icon" type="button" title="Delete conversation"><svg><use href="#i-trash"/></svg></button>
+                    </div>
+                  </div>
+                  <p id="threadAlertNote" class="subtle" style="margin:8px 0 0;color:#b45309;" hidden></p>
+                  <div id="threadMessages" class="ai-chat-messages"></div>
+                  <form id="manualReplyForm" class="ai-reply-bar">
+                    <textarea id="manualReplyInput" rows="2" placeholder="Send a manual human reply via WhatsApp (auto-pauses AI for this student)..."></textarea>
+                    <button id="manualReplyBtn" class="btn btn-primary btn-sm" type="submit">Send reply</button>
+                  </form>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- TAB 3: TEST SIMULATOR -->
+          <div id="tab-simulator" class="ai-tab-panel" hidden>
+            <article class="card ai-sim-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Campus Ambassador Simulator</h3>
+                  <p>Test how your AI replies using <code>prompt/prompt.md</code> + your Open courses before turning on live WhatsApp auto-reply.</p>
+                </div>
+                <button id="simResetBtn" class="btn btn-secondary btn-sm" type="button">Reset chat</button>
+              </div>
+              <div id="simMessages" class="ai-chat-messages">
+                <div class="library-empty">Send a test student message below (e.g. "Hi, what courses are open?" or "How much is the QS course?").</div>
+              </div>
+              <div id="simDebugMeta" class="subtle" style="margin-bottom:10px;"></div>
+              <form id="simForm" class="ai-reply-bar">
+                <textarea id="simInput" rows="2" placeholder="Type a simulated student WhatsApp message..."></textarea>
+                <button id="simSendBtn" class="btn btn-primary btn-sm" type="submit">Test reply</button>
+              </form>
+            </article>
+          </div>
+
+          <!-- TAB 4: AI SETTINGS & MASTER PROMPT -->
+          <div id="tab-settings" class="ai-tab-panel" hidden>
+            <article class="card ai-settings-card" style="margin-bottom:18px;">
+              <div class="card-heading">
+                <div>
+                  <h3>AI API &amp; Automation Settings</h3>
+                  <p>Supports Google Gemini, OpenAI, or any OpenAI-compatible API endpoint (Groq, OpenRouter, etc.).</p>
+                </div>
+              </div>
+              <form id="aiConfigForm" class="ai-settings-grid">
+                <div class="field">
+                  <label for="aiProviderSelect">AI Provider</label>
+                  <select id="aiProviderSelect">
+                    <option value="gemini">Google Gemini API</option>
+                    <option value="openai">OpenAI API</option>
+                    <option value="openai_compatible">OpenAI-Compatible Custom Endpoint</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="aiModelInput">Model Name</label>
+                  <input id="aiModelInput" type="text" placeholder="gemini-2.5-flash or gpt-4o-mini" />
+                </div>
+                <div class="field">
+                  <label for="aiApiKeyInput">API Key <span id="apiKeyStatusBadge" class="subtle"></span></label>
+                  <input id="aiApiKeyInput" type="password" placeholder="Paste new API key (leave blank to keep saved/env key)" autocomplete="off" />
+                </div>
+                <div class="field" id="aiBaseUrlField">
+                  <label for="aiBaseUrlInput">Custom Chat Completions URL (for compatible APIs)</label>
+                  <input id="aiBaseUrlInput" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" />
+                </div>
+                <div class="field">
+                  <label for="campusNameInput">Campus / Institution Name</label>
+                  <input id="campusNameInput" type="text" placeholder="e.g. Horizon Institute of Technology" />
+                </div>
+                <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div>
+                    <label for="debounceSecInput">Message batch wait (sec)</label>
+                    <input id="debounceSecInput" type="number" min="1" max="20" value="4" />
+                  </div>
+                  <div>
+                    <label for="humanPauseHoursInput">Human reply pause (hrs)</label>
+                    <input id="humanPauseHoursInput" type="number" min="0" max="168" value="12" />
+                  </div>
+                </div>
+                <div class="field ai-field-full">
+                  <label for="campusInfoInput">Shared Campus Profile (Location, contacts, payment/bank info, general recognition)</label>
+                  <textarea id="campusInfoInput" rows="5" placeholder="Campus address, official admissions phone/WhatsApp, registration hours, bank deposit instructions, general accreditation notes..."></textarea>
+                </div>
+                <div class="field ai-field-full">
+                  <label class="ai-checkbox-row">
+                    <input id="whitelistOnlyCheck" type="checkbox" />
+                    <span><strong>Safe Test Mode:</strong> Only auto-reply to the phone numbers listed below</span>
+                  </label>
+                  <textarea id="whitelistNumbersInput" rows="2" placeholder="94771234567, 94719876543" style="margin-top:8px;"></textarea>
+                </div>
+                <div class="field ai-field-full" style="display:flex;gap:18px;flex-wrap:wrap;">
+                  <label class="ai-checkbox-row">
+                    <input id="ignoreGroupsCheck" type="checkbox" checked />
+                    <span>Ignore WhatsApp group chats</span>
+                  </label>
+                  <label class="ai-checkbox-row">
+                    <input id="sendTypingCheck" type="checkbox" checked />
+                    <span>Show "typing..." indicator before replying</span>
+                  </label>
+                </div>
+                <div class="library-form-actions ai-field-full">
+                  <button id="saveAiConfigBtn" class="btn btn-primary btn-sm" type="submit">Save AI settings</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card ai-settings-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Master Ambassador Prompt (<code>prompt/prompt.md</code>)</h3>
+                  <p>Loaded live on every AI reply. Edit here or directly in <code>prompt/prompt.md</code>.</p>
+                </div>
+                <button id="savePromptBtn" class="btn btn-secondary btn-sm" type="button">Save prompt.md</button>
+              </div>
+              <div class="field">
+                <textarea id="masterPromptInput" rows="14" style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;"></textarea>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="sidebarScrim" class="sidebar-scrim" hidden></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <span class="modal-icon"><svg><use href="#i-alert"/></svg></span>
+      <h2 id="confirmTitle">Confirm action</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirmAccept" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <script src="/js/shared.js"></script>
+  <script src="/js/ai-assistant.js"></script>
+</body>
+</html>

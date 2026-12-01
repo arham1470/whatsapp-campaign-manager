@@ -23,6 +23,20 @@ const {
   deleteContactList,
   contactListToCsv,
 } = require('./lib/libraryStore');
+const {
+  getPublicAiConfig,
+  updateAiConfig,
+  readMasterPrompt,
+  writeMasterPrompt,
+  listCourses,
+  getCourse,
+  createCourse,
+  updateCourse,
+  deleteCourse,
+  listConversations,
+  deleteConversation,
+} = require('./lib/aiStore');
+const { generateAmbassadorReply } = require('./lib/aiResponder');
 
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -53,6 +67,7 @@ const PAGE_ROUTES = {
   '/monitor': 'monitor.html',
   '/templates': 'templates.html',
   '/contacts': 'contacts.html',
+  '/ai': 'ai-assistant.html',
   '/docs': 'docs.html',
 };
 
@@ -82,6 +97,28 @@ function saveUploadedPhoto(file) {
   };
 }
 
+/** Save an uploaded course brochure (image or PDF) to `uploads/` and return metadata. */
+function saveUploadedBrochure(file) {
+  if (!file) return null;
+  const isImage = file.mimetype && file.mimetype.startsWith('image/');
+  const isPdf = file.mimetype === 'application/pdf';
+  if (!isImage && !isPdf) {
+    throw new Error('Course brochure must be an image (JPG, PNG, WebP) or a PDF file.');
+  }
+  const ext = path.extname(file.originalname || '').toLowerCase() || (isPdf ? '.pdf' : '.jpg');
+  const filename = `brochure-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+  const fullPath = path.join(UPLOADS_DIR, filename);
+  fs.writeFileSync(fullPath, file.buffer);
+  return {
+    filename,
+    originalName: file.originalname,
+    mimetype: file.mimetype,
+    size: file.size,
+    path: fullPath,
+    url: `/uploads/${filename}`,
+  };
+}
+
 // --- Server-Sent Events for real-time UI updates ---
 app.get('/api/events', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
@@ -98,10 +135,14 @@ app.get('/api/events', (req, res) => {
   const onStatus = (snapshot) => sendEvent('status', snapshot);
   const onCampaign = (payload) => sendEvent('campaign', payload);
   const onCampaignDeleted = (payload) => sendEvent('campaignDeleted', payload);
+  const onAiConversation = (payload) => sendEvent('aiConversation', payload);
+  const onAiConfig = (payload) => sendEvent('aiConfig', payload);
 
   waService.on('status', onStatus);
   waService.on('campaign', onCampaign);
   waService.on('campaignDeleted', onCampaignDeleted);
+  waService.on('aiConversation', onAiConversation);
+  waService.on('aiConfig', onAiConfig);
 
   const heartbeat = setInterval(() => {
     res.write(': ping\n\n');
@@ -112,6 +153,8 @@ app.get('/api/events', (req, res) => {
     waService.off('status', onStatus);
     waService.off('campaign', onCampaign);
     waService.off('campaignDeleted', onCampaignDeleted);
+    waService.off('aiConversation', onAiConversation);
+    waService.off('aiConfig', onAiConfig);
   });
 });
 
@@ -479,6 +522,129 @@ app.delete('/api/contact-lists/:id', (req, res) => {
     return res.status(404).json({ error: 'Contact list not found.' });
   }
   res.json({ ok: true });
+});
+
+// --- AI Campus Marketing Ambassador & Plain-Text Course Knowledge Base routes ---
+app.get('/api/ai/config', (_req, res) => {
+  res.json({ config: getPublicAiConfig() });
+});
+
+app.put('/api/ai/config', (req, res) => {
+  try {
+    const config = updateAiConfig(req.body || {});
+    waService.emit('aiConfig', { config });
+    res.json({ config });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/ai/prompt', (_req, res) => {
+  res.json({ content: readMasterPrompt() });
+});
+
+app.put('/api/ai/prompt', (req, res) => {
+  try {
+    const content = writeMasterPrompt(req.body?.content);
+    res.json({ content });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/ai/courses', (_req, res) => {
+  res.json({ courses: listCourses() });
+});
+
+app.get('/api/ai/courses/:id', (req, res) => {
+  const course = getCourse(req.params.id);
+  if (!course) return res.status(404).json({ error: 'Course not found.' });
+  res.json({ course });
+});
+
+app.post('/api/ai/courses', upload.single('brochure'), (req, res) => {
+  try {
+    const brochure = saveUploadedBrochure(req.file || null);
+    const course = createCourse({
+      title: req.body?.title,
+      status: req.body?.status || 'open',
+      details: req.body?.details,
+      brochure,
+    });
+    res.status(201).json({ course });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/ai/courses/:id', upload.single('brochure'), (req, res) => {
+  try {
+    const brochure = saveUploadedBrochure(req.file || null);
+    const removeBrochure = req.body?.removeBrochure === 'true' || req.body?.removeBrochure === true;
+    const course = updateCourse(req.params.id, {
+      title: req.body?.title,
+      status: req.body?.status,
+      details: req.body?.details,
+      brochure,
+      removeBrochure,
+    });
+    if (!course) return res.status(404).json({ error: 'Course not found.' });
+    res.json({ course });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/ai/courses/:id', (req, res) => {
+  const deleted = deleteCourse(req.params.id);
+  if (!deleted) return res.status(404).json({ error: 'Course not found.' });
+  res.json({ ok: true });
+});
+
+app.get('/api/ai/conversations', (_req, res) => {
+  res.json({ conversations: listConversations() });
+});
+
+app.post('/api/ai/conversations/:chatId/pause', (req, res) => {
+  const conversation = waService.pauseChatAi(decodeURIComponent(req.params.chatId));
+  res.json({ conversation });
+});
+
+app.post('/api/ai/conversations/:chatId/resume', (req, res) => {
+  const conversation = waService.resumeChatAi(decodeURIComponent(req.params.chatId));
+  res.json({ conversation });
+});
+
+app.post('/api/ai/conversations/:chatId/reply', async (req, res) => {
+  try {
+    const conversation = await waService.sendManualChatReply(
+      decodeURIComponent(req.params.chatId),
+      req.body?.text
+    );
+    res.json({ conversation });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/ai/conversations/:chatId', (req, res) => {
+  const deleted = deleteConversation(decodeURIComponent(req.params.chatId));
+  if (!deleted) return res.status(404).json({ error: 'Conversation not found.' });
+  res.json({ ok: true });
+});
+
+app.post('/api/ai/simulate', async (req, res) => {
+  try {
+    const messages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+    const result = await generateAmbassadorReply({
+      historyMessages: messages,
+      campaignContext: String(req.body?.campaignContext || ''),
+      studentName: String(req.body?.studentName || 'Test Student'),
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 app.listen(PORT, () => {
