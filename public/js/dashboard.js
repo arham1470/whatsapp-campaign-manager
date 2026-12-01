@@ -46,6 +46,7 @@
     dashReadRing: $('dashReadRing'),
     dashFailedRing: $('dashFailedRing'),
     performanceChart: $('performanceChart'),
+    performancePeriodChip: $('performancePeriodChip'),
     performanceLegend: $('performanceLegend'),
     healthBadge: $('healthBadge'),
     healthDonut: $('healthDonut'),
@@ -58,6 +59,11 @@
   let campaigns = [];
   const visibleSeries = new Set(['sent', 'delivered', 'read', 'failed']);
   let hoveredSeries = null;
+  const mobileChartQuery = window.matchMedia('(max-width: 780px)');
+
+  function getChartCampaignLimit() {
+    return mobileChartQuery.matches ? 2 : 3;
+  }
 
   function aggregateStats() {
     return campaigns.reduce(
@@ -111,7 +117,11 @@
   }
 
   function renderPerformanceChart() {
-    const recent = campaigns.slice(0, 8).reverse();
+    const limit = getChartCampaignLimit();
+    if (els.performancePeriodChip) {
+      els.performancePeriodChip.textContent = `Last ${limit} campaigns`;
+    }
+    const recent = campaigns.slice(0, limit).reverse();
     if (!recent.length) {
       els.performanceChart.innerHTML = '<div class="chart-empty">Performance appears after you create a campaign.</div>';
       return;
@@ -358,6 +368,11 @@
 
   (async function init() {
     bindChartLegend();
+    if (mobileChartQuery.addEventListener) {
+      mobileChartQuery.addEventListener('change', () => renderPerformanceChart());
+    } else if (mobileChartQuery.addListener) {
+      mobileChartQuery.addListener(() => renderPerformanceChart());
+    }
     renderDashboard();
     els.recentCampaignsBody.innerHTML = '<tr class="empty-row"><td colspan="7">Loading campaigns…</td></tr>';
 

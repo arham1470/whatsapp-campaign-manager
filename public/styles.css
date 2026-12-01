@@ -4175,17 +4175,21 @@ select {
   }
 
   .chart-bars,
-  .chart-groups[data-count="1"] .chart-bars,
-  .chart-groups[data-count="2"] .chart-bars,
   .chart-groups[data-count="3"] .chart-bars,
   .chart-groups[data-count="4"] .chart-bars {
     gap: 4px;
     max-width: 72px;
   }
 
+  .chart-groups[data-count="1"] .chart-bars,
+  .chart-groups[data-count="2"] .chart-bars {
+    gap: 6px;
+    max-width: 108px;
+  }
+
   .chart-bar {
     min-width: 5px;
-    max-width: 12px;
+    max-width: 16px;
     border-radius: 4px 4px 1px 1px;
   }
 
