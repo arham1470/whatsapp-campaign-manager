@@ -31,6 +31,21 @@ app.use(express.json({ limit: '5mb' }));
 app.use(express.static(PUBLIC_DIR));
 app.use('/uploads', express.static(UPLOADS_DIR));
 
+// --- Clean multi-page routes ---
+const PAGE_ROUTES = {
+  '/': 'index.html',
+  '/dashboard': 'index.html',
+  '/create': 'create.html',
+  '/history': 'history.html',
+  '/monitor': 'monitor.html',
+};
+
+Object.entries(PAGE_ROUTES).forEach(([routePath, fileName]) => {
+  app.get(routePath, (_req, res) => {
+    res.sendFile(path.join(PUBLIC_DIR, fileName));
+  });
+});
+
 /** Save an uploaded image buffer to `uploads/` and return metadata. */
 function saveUploadedPhoto(file) {
   if (!file) return null;

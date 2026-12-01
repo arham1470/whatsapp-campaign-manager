@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Create, send, and track WhatsApp campaigns from one workspace." />
-  <title>WAManager — WhatsApp Campaigns</title>
+  <title>WAManager — Dashboard</title>
   <link rel="icon" type="image/png" href="/assets/wamanager-logo.png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <script>try{if(localStorage.getItem('wa_sidebar_collapsed')==='true')document.body.classList.add('sidebar-collapsed')}catch{}</script>
   <svg class="icon-sprite" aria-hidden="true">
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -22,31 +23,40 @@
     <symbol id="i-checks" viewBox="0 0 24 24"><path d="m18 6-11 11-5-5M22 10l-7.5 7.5L13 16"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></symbol>
-    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
-    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
-    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 11v5M14 11v5"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="i-campaign" viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h3l5 4V5L8 9H5a2 2 0 0 0-2 2ZM17 9a4 4 0 0 1 0 6M20 6a8 8 0 0 1 0 12"/></symbol>
   </svg>
   <div class="app-shell">
     <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
-      <div class="brand"><img class="brand-logo-full" src="/assets/wamanager-logo.png" alt="WAManager" /><button id="sidebarCollapse" class="icon-btn sidebar-collapse" type="button" aria-label="Collapse sidebar"><svg><use href="#i-chevron"/></svg></button></div>
-      <nav class="nav-list"><p class="nav-label">Workspace</p><button class="nav-item is-active" type="button" data-view="dashboard"><svg><use href="#i-grid"/></svg><span>Dashboard</span></button><button class="nav-item" type="button" data-view="create"><svg><use href="#i-plus"/></svg><span>New campaign</span></button><button class="nav-item" type="button" data-view="history"><svg><use href="#i-history"/></svg><span>Campaign history</span></button><button class="nav-item" type="button" data-view="monitor"><svg><use href="#i-send"/></svg><span>Message tracking</span></button></nav>
-      <div class="sidebar-foot"><div class="sidebar-help"><span class="sidebar-help-icon">?</span><div><strong>Need a hand?</strong><span>Review the setup guide in doc.md</span></div></div><span class="version">WAManager v1.0</span></div>
+      <div class="brand">
+        <img class="brand-logo-full" src="/assets/wamanager-logo.png" alt="WAManager" />
+        <button id="sidebarCollapse" class="icon-btn sidebar-collapse" type="button" aria-label="Collapse sidebar"><svg><use href="#i-chevron"/></svg></button>
+      </div>
+      <nav class="nav-list">
+        <p class="nav-label">Workspace</p>
+        <a class="nav-item is-active" href="/" aria-current="page"><svg><use href="#i-grid"/></svg><span>Dashboard</span></a>
+        <a class="nav-item" href="/create"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
+        <a class="nav-item" href="/history"><svg><use href="#i-history"/></svg><span>Campaign history</span></a>
+        <a class="nav-item" href="/monitor"><svg><use href="#i-send"/></svg><span>Message tracking</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-help">
+          <span class="sidebar-help-icon">?</span>
+          <div><strong>Need a hand?</strong><span>Review the setup guide in doc.md</span></div>
+        </div>
+        <span class="version">WAManager v1.0</span>
+      </div>
     </aside>
     <div class="app-main">
       <header class="topbar">
         <div class="topbar-left">
           <button id="mobileMenuBtn" class="icon-btn mobile-menu" type="button" aria-label="Open navigation"><svg><use href="#i-menu"/></svg></button>
-          <div class="page-heading"><p id="pageEyebrow" class="eyebrow">Overview</p><h1 id="pageTitle">Dashboard</h1></div>
+          <div class="page-heading">
+            <p id="pageEyebrow" class="eyebrow">Overview</p>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-primary topbar-create" type="button" data-view-link="create"><svg><use href="#i-plus"/></svg><span>New campaign</span></button>
+          <a class="btn btn-primary topbar-create" href="/create"><svg><use href="#i-plus"/></svg><span>New campaign</span></a>
           <span class="topbar-divider" aria-hidden="true"></span>
           <div id="connectionPill" class="connection-pill status-initializing"><span class="status-dot"></span><span id="connectionText">Connecting</span></div>
           <div id="accountBlock" class="account-block" hidden><span class="avatar" id="accountAvatar">WA</span><div><strong id="accountName">WhatsApp</strong><span id="accountLabel"></span></div></div>
@@ -55,8 +65,16 @@
         </div>
       </header>
       <main class="content">
-        <section id="qrBanner" class="qr-banner" hidden><div class="qr-copy"><span class="qr-kicker">ACTION REQUIRED</span><h2>Connect your WhatsApp account</h2><p>Open WhatsApp on your phone, choose <strong>Linked devices</strong>, then scan this code.</p></div><div class="qr-frame"><img id="qrImage" alt="QR code to link WhatsApp" /></div></section>
-        <section id="view-dashboard" class="view is-active" data-page-title="Dashboard" data-page-eyebrow="Overview">
+        <section id="qrBanner" class="qr-banner" hidden>
+          <div class="qr-copy">
+            <span class="qr-kicker">ACTION REQUIRED</span>
+            <h2>Connect your WhatsApp account</h2>
+            <p>Open WhatsApp on your phone, choose <strong>Linked devices</strong>, then scan this code.</p>
+          </div>
+          <div class="qr-frame"><img id="qrImage" alt="QR code to link WhatsApp" /></div>
+        </section>
+
+        <section id="view-dashboard" class="view is-active">
           <div class="hero-row">
             <div class="hero-bg-mark" aria-hidden="true">
               <svg viewBox="0 0 180 120" fill="none">
@@ -77,35 +95,142 @@
               <p>Here’s how your WhatsApp campaigns are performing.</p>
             </div>
             <div class="hero-actions">
-              <button class="btn btn-secondary" type="button" data-view-link="history"><svg><use href="#i-history"/></svg>View history</button>
-              <button class="btn btn-primary" type="button" data-view-link="create"><svg><use href="#i-plus"/></svg>Create campaign</button>
+              <a class="btn btn-secondary" href="/history"><svg><use href="#i-history"/></svg>View history</a>
+              <a class="btn btn-primary" href="/create"><svg><use href="#i-plus"/></svg>Create campaign</a>
             </div>
           </div>
-          <div class="kpi-grid dashboard-kpis"><article class="kpi-card"><span class="kpi-icon tone-neutral"><svg><use href="#i-campaign"/></svg></span><div><span>Total campaigns</span><strong id="dashCampaigns">0</strong><small id="dashCampaignMeta">No campaigns yet</small></div></article><article class="kpi-card"><span class="kpi-icon tone-violet"><svg><use href="#i-users"/></svg></span><div><span>Total contacts</span><strong id="dashContacts">0</strong><small>Across all campaigns</small></div></article><article class="kpi-card"><span class="kpi-icon tone-blue"><svg><use href="#i-send"/></svg></span><div><span>Messages sent</span><strong id="dashSent">0</strong><small id="dashSentMeta">0 processed</small></div></article><article class="kpi-card"><span class="kpi-icon tone-green"><svg><use href="#i-checks"/></svg></span><div><span>Delivered</span><strong id="dashDelivered">0</strong><small id="dashDeliveryRate">0% delivery rate</small></div></article><article class="kpi-card"><span class="kpi-icon tone-cyan"><svg><use href="#i-eye"/></svg></span><div><span>Messages read</span><strong id="dashRead">0</strong><small id="dashReadRate">0% read rate</small></div></article><article class="kpi-card"><span class="kpi-icon tone-red"><svg><use href="#i-alert"/></svg></span><div><span>Failed</span><strong id="dashFailed">0</strong><small id="dashFailureRate">0% failure rate</small></div></article></div>
-          <div class="dashboard-grid"><article class="card chart-card"><div class="card-heading"><div><h3>Campaign performance</h3><p>Message outcomes across recent campaigns</p></div><span class="period-chip">Last 8</span></div><div id="performanceChart" class="performance-chart"></div><div class="chart-legend"><span><i class="legend-sent"></i>Sent</span><span><i class="legend-delivered"></i>Delivered</span><span><i class="legend-read"></i>Read</span><span><i class="legend-failed"></i>Failed</span></div></article><article class="card activity-card"><div class="card-heading"><div><h3>Campaign health</h3><p>Current status breakdown</p></div></div><div id="healthDonut" class="health-donut"><div class="donut"><span><strong>0</strong>total</span></div><div id="healthLegend" class="health-legend"></div></div></article></div>
-          <article class="card recent-card"><div class="card-heading"><div><h3>Recent campaigns</h3><p>Your latest campaign activity</p></div><button class="text-btn" type="button" data-view-link="history">View all</button></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Campaign</th><th>Status</th><th>Recipients</th><th>Delivered</th><th>Read</th><th>Created</th><th></th></tr></thead><tbody id="recentCampaignsBody"></tbody></table></div></article>
+
+          <div class="kpi-grid dashboard-kpis">
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total campaigns</span>
+                <span class="kpi-icon tone-emerald" aria-hidden="true"><svg><use href="#i-campaign"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashCampaigns">0</strong>
+                <small id="dashCampaignMeta">No campaigns yet</small>
+              </div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total contacts</span>
+                <span class="kpi-icon tone-teal" aria-hidden="true"><svg><use href="#i-users"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashContacts">0</strong>
+                <small>Across all campaigns</small>
+              </div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Messages sent</span>
+                <span class="kpi-icon tone-blue" aria-hidden="true"><svg><use href="#i-send"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashSent">0</strong>
+                <small id="dashSentMeta">0 processed</small>
+              </div>
+            </article>
+            <article class="kpi-card is-positive">
+              <div class="kpi-head">
+                <span class="kpi-label">Delivered</span>
+                <span class="kpi-icon tone-green" aria-hidden="true"><svg><use href="#i-checks"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashDelivered">0</strong>
+                <small id="dashDeliveryRate">0% delivery rate</small>
+              </div>
+            </article>
+            <article class="kpi-card is-info">
+              <div class="kpi-head">
+                <span class="kpi-label">Messages read</span>
+                <span class="kpi-icon tone-cyan" aria-hidden="true"><svg><use href="#i-eye"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashRead">0</strong>
+                <small id="dashReadRate">0% read rate</small>
+              </div>
+            </article>
+            <article class="kpi-card is-negative">
+              <div class="kpi-head">
+                <span class="kpi-label">Failed</span>
+                <span class="kpi-icon tone-red" aria-hidden="true"><svg><use href="#i-alert"/></svg></span>
+              </div>
+              <div class="kpi-body">
+                <strong id="dashFailed">0</strong>
+                <small id="dashFailureRate">0% failure rate</small>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="card chart-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Campaign performance</h3>
+                  <p>Message outcomes across recent campaigns</p>
+                </div>
+                <span class="period-chip">Last 8 campaigns</span>
+              </div>
+              <div id="performanceChart" class="performance-chart"></div>
+              <div class="chart-legend">
+                <span><i class="legend-sent"></i>Sent</span>
+                <span><i class="legend-delivered"></i>Delivered</span>
+                <span><i class="legend-read"></i>Read</span>
+                <span><i class="legend-failed"></i>Failed</span>
+              </div>
+            </article>
+            <article class="card activity-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Campaign health</h3>
+                  <p>Current status breakdown</p>
+                </div>
+              </div>
+              <div id="healthDonut" class="health-donut">
+                <div class="donut">
+                  <div class="donut-center"><strong>0</strong><span>campaigns</span></div>
+                </div>
+                <div id="healthLegend" class="health-legend"></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card recent-card">
+            <div class="card-heading">
+              <div>
+                <h3>Recent campaigns</h3>
+                <p>Your latest campaign activity</p>
+              </div>
+              <a class="text-btn" href="/history">View all</a>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Campaign</th><th>Status</th><th>Recipients</th><th>Delivered</th><th>Read</th><th>Created</th><th></th></tr>
+                </thead>
+                <tbody id="recentCampaignsBody"></tbody>
+              </table>
+            </div>
+          </article>
         </section>
-        <section id="view-create" class="view" data-page-title="New campaign" data-page-eyebrow="Campaigns">
-          <div class="section-intro"><div><h2>Create a new campaign</h2><p>Import your audience, compose a message, and choose how it should send.</p></div><span class="step-summary">5 sections · about 2 minutes</span></div>
-          <form id="campaignForm" class="campaign-layout"><div class="form-column">
-            <article class="card form-section"><div class="section-number">1</div><div class="form-section-body"><div class="section-title"><h3>Campaign information</h3><p>Give this campaign a clear, recognizable name.</p></div><div class="field"><label for="campaignName">Campaign name</label><input id="campaignName" name="name" type="text" placeholder="e.g. December product launch" autocomplete="off" /><span class="field-hint">If left blank, a name is generated automatically.</span></div></div></article>
-            <article class="card form-section"><div class="section-number">2</div><div class="form-section-body"><div class="section-title"><h3>Import contacts</h3><p>Upload a CSV/TXT file or paste phone numbers manually.</p></div><label id="contactDropzone" class="dropzone" for="contactsFile"><input id="contactsFile" name="contactsFile" type="file" accept=".csv,.txt,text/csv,text/plain" /><span class="dropzone-icon"><svg><use href="#i-upload"/></svg></span><strong>Drop a CSV or TXT file here</strong><span>or <u>browse your computer</u> · up to 16 MB</span><small id="contactsFileName">CSV columns can include phone, name, and custom variables</small></label><div class="field"><label for="defaultCountryCode">Default country code</label><div class="input-prefix"><span>+</span><input id="defaultCountryCode" name="defaultCountryCode" type="text" inputmode="numeric" placeholder="91" /></div><span class="field-hint">Applied to local numbers without an international prefix.</span></div><div class="divider-label"><span>or paste contacts</span></div><div class="field"><div class="label-row"><label for="numbersText">Phone numbers</label><button id="previewImportBtn" class="text-btn" type="button">Check numbers</button></div><textarea id="numbersText" name="numbersText" rows="5" placeholder="9876543210, John&#10;+14155550199, Sarah&#10;&#10;Or paste CSV with headers: phone,name,offer"></textarea></div><div id="importStats" class="import-summary" hidden><div><span>Imported</span><strong id="importTotal">0</strong></div><div class="valid"><span>Valid</span><strong id="importValid">0</strong></div><div class="invalid"><span>Invalid</span><strong id="importInvalid">0</strong></div><div><span>Duplicates</span><strong id="importDuplicates">0</strong></div></div></div></article>
-            <article class="card form-section"><div class="section-number">3</div><div class="form-section-body"><div class="section-title"><h3>Message configuration</h3><p>Personalize the message with contact variables.</p></div><div class="field"><div class="label-row"><label for="templateInput">Message template</label><span id="characterCount" class="char-count">0 characters</span></div><textarea id="templateInput" name="template" rows="8" placeholder="Hi {{name}}, we have something new for you..."></textarea><div class="variable-row"><span>Insert variable:</span><button type="button" class="chip" data-var="{{name}}">{{name}}</button><button type="button" class="chip" data-var="{{phone}}">{{phone}}</button></div></div></div></article>
-            <article class="card form-section"><div class="section-number">4</div><div class="form-section-body"><div class="section-title"><h3>Media attachment</h3><p>Add an optional image to send with your message.</p></div><label id="photoDropzone" class="media-upload" for="photoInput"><input id="photoInput" name="photo" type="file" accept="image/*" /><span class="media-icon"><svg><use href="#i-image"/></svg></span><div><strong id="photoFileName">Choose an image</strong><span id="photoFileMeta">JPG, PNG, WebP or GIF · max 16 MB</span></div><span class="btn btn-secondary btn-sm">Browse</span></label><button id="clearPhotoBtn" class="text-btn danger-text" type="button" hidden>Remove attachment</button></div></article>
-            <article class="card form-section"><div class="section-number">5</div><div class="form-section-body"><div class="section-title"><h3>Sending configuration</h3><p>Set a natural delay between messages.</p></div><div class="field-grid"><div class="field"><label for="minDelaySec">Minimum delay</label><div class="input-suffix"><input id="minDelaySec" name="minDelaySec" type="number" min="1" value="5" /><span>seconds</span></div></div><div class="field"><label for="maxDelaySec">Maximum delay</label><div class="input-suffix"><input id="maxDelaySec" name="maxDelaySec" type="number" min="1" value="10" /><span>seconds</span></div></div></div><div class="info-note"><svg><use href="#i-clock"/></svg><span>Randomized delays help sending feel natural. The maximum must be equal to or greater than the minimum.</span></div></div></article>
-            <div class="form-actions"><button id="createBtn" class="btn btn-secondary" type="submit">Save draft</button><button id="createAndStartBtn" class="btn btn-primary" type="button"><svg><use href="#i-send"/></svg>Create &amp; start sending</button></div>
-          </div><aside class="preview-column"><div class="preview-sticky"><div class="preview-heading"><div><h3>Message preview</h3><p>Updates as you type</p></div><span class="live-pill"><i></i>Live</span></div><div class="phone-preview"><div class="wa-header"><span class="wa-back">‹</span><span class="wa-avatar">WB</span><div><strong>WA Business</strong><span>online</span></div><span class="wa-dots">•••</span></div><div class="wa-chat"><span class="today-pill">Today</span><div class="wa-bubble"><img id="previewPhoto" class="wa-bubble-img" alt="Selected campaign attachment" hidden /><div id="previewCaption" class="wa-bubble-text preview-placeholder">Your message will appear here...</div><span class="wa-time"><span id="previewTime">10:42 AM</span> <b>✓✓</b></span></div></div><div class="wa-composer"><span>＋</span><span class="fake-input">Message</span><span>◉</span></div></div><div class="preview-tip"><strong>Preview data</strong><span>Variables use the first valid imported contact, or a sample contact until numbers are checked.</span></div></div></aside></form>
-        </section>
-        <section id="view-history" class="view" data-page-title="Campaign history" data-page-eyebrow="Campaigns"><div class="section-intro"><div><h2>Campaign history</h2><p>Review every campaign and open detailed message tracking.</p></div><button class="btn btn-primary" type="button" data-view-link="create"><svg><use href="#i-plus"/></svg>New campaign</button></div><article class="card history-card"><div class="filter-bar"><div class="search-box"><svg><use href="#i-search"/></svg><input id="historySearch" type="search" placeholder="Search campaigns..." /></div><select id="historyStatusFilter" aria-label="Filter campaign status"><option value="all">All statuses</option><option value="draft">Draft</option><option value="running">Running</option><option value="paused">Paused</option><option value="completed">Completed</option><option value="stopped">Stopped</option></select></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Campaign</th><th>Created</th><th>Recipients</th><th>Delivered</th><th>Failed</th><th>Status</th><th>Actions</th></tr></thead><tbody id="historyBody"></tbody></table></div></article></section>
-        <section id="view-monitor" class="view" data-page-title="Message tracking" data-page-eyebrow="Campaigns"><div class="section-intro monitor-intro"><div><h2>Campaign monitoring</h2><p>Track progress and delivery status in real time.</p></div><div class="campaign-select-wrap"><label for="campaignSelect">Campaign</label><select id="campaignSelect" aria-label="Select a campaign"></select></div></div><div id="emptyState" class="card empty-state"><span class="empty-icon"><svg><use href="#i-campaign"/></svg></span><h3>No campaigns yet</h3><p>Create your first campaign to begin tracking messages.</p><button class="btn btn-primary" type="button" data-view-link="create">Create campaign</button></div><div id="campaignDetail" hidden>
-          <article class="card campaign-overview"><div class="campaign-head"><div><div class="status-line"><span id="detailStatusBadge" class="badge">Draft</span><span id="detailDelay" class="subtle"></span></div><h2 id="detailTitle">Campaign</h2><p id="detailDates" class="subtle"></p></div><div class="campaign-actions"><button id="startBtn" class="btn btn-primary btn-sm" type="button"><svg><use href="#i-play"/></svg><span>Start</span></button><button id="pauseBtn" class="btn btn-secondary btn-sm" type="button"><svg><use href="#i-pause"/></svg>Pause</button><button id="stopBtn" class="btn btn-danger-outline btn-sm" type="button"><svg><use href="#i-stop"/></svg>Stop</button><a id="exportBtn" class="btn btn-secondary btn-sm" href="#"><svg><use href="#i-download"/></svg>Export CSV</a><button id="deleteBtn" class="icon-btn danger-icon" type="button" aria-label="Delete campaign" title="Delete campaign"><svg><use href="#i-trash"/></svg></button></div></div><div class="progress-details"><div class="progress-copy"><span>Sending progress</span><strong id="progressText">0 of 0 processed</strong></div><div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:0%"></div></div><div class="progress-foot"><span id="progressPercent">0% complete</span><span id="remainingText">0 remaining</span></div></div></article>
-          <div class="kpi-grid monitor-kpis"><article class="kpi-card compact"><span class="kpi-icon tone-neutral"><svg><use href="#i-users"/></svg></span><div><span>Total</span><strong id="statTotal">0</strong></div></article><article class="kpi-card compact"><span class="kpi-icon tone-amber"><svg><use href="#i-clock"/></svg></span><div><span>Pending</span><strong id="statPending">0</strong></div></article><article class="kpi-card compact"><span class="kpi-icon tone-blue"><svg><use href="#i-send"/></svg></span><div><span>Sent</span><strong id="statSent">0</strong></div></article><article class="kpi-card compact"><span class="kpi-icon tone-green"><svg><use href="#i-checks"/></svg></span><div><span>Delivered</span><strong id="statDelivered">0</strong></div></article><article class="kpi-card compact"><span class="kpi-icon tone-cyan"><svg><use href="#i-eye"/></svg></span><div><span>Read</span><strong id="statRead">0</strong></div></article><article class="kpi-card compact"><span class="kpi-icon tone-red"><svg><use href="#i-alert"/></svg></span><div><span>Failed</span><strong id="statFailed">0</strong></div></article></div>
-          <article class="card tracking-card"><div class="card-heading tracking-heading"><div><h3>Message tracking</h3><p>Live recipient-level delivery updates</p></div><div class="table-controls"><div class="search-box"><svg><use href="#i-search"/></svg><input id="searchInput" type="search" placeholder="Search phone or name..." /></div><select id="statusFilter" aria-label="Filter recipient status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="sending">Sending</option><option value="sent">Sent</option><option value="delivered">Delivered</option><option value="read">Read</option><option value="failed">Failed</option><option value="skipped">Skipped</option></select></div></div><div id="detailTemplateBox" class="template-strip"><img id="detailPhoto" alt="Campaign attachment" hidden /><div><span>Message template</span><p id="detailTemplateText"></p></div></div><div class="table-wrap tracking-scroll"><table class="data-table"><thead><tr><th>Phone number</th><th>Contact name</th><th>Status</th><th>Sent time</th><th>Delivered time</th><th>Read time</th><th>Notes</th></tr></thead><tbody id="trackingBody"></tbody></table></div></article>
-        </div></section>
       </main>
     </div>
   </div>
-  <div id="sidebarScrim" class="sidebar-scrim" hidden></div><div id="toastRegion" class="toast-region" aria-live="polite"></div><div id="confirmModal" class="modal-backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"><span class="modal-icon"><svg><use href="#i-alert"/></svg></span><h2 id="confirmTitle">Confirm action</h2><p id="confirmMessage"></p><div class="modal-actions"><button id="confirmCancel" class="btn btn-secondary" type="button">Cancel</button><button id="confirmAccept" class="btn btn-danger" type="button">Confirm</button></div></div></div>
-  <script src="/app.js"></script>
+  <div id="sidebarScrim" class="sidebar-scrim" hidden></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <div id="confirmModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <span class="modal-icon"><svg><use href="#i-alert"/></svg></span>
+      <h2 id="confirmTitle">Confirm action</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirmAccept" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <script src="/js/shared.js"></script>
+  <script src="/js/dashboard.js"></script>
 </body>
 </html>

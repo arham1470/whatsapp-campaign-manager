@@ -1,0 +1,315 @@
+window.WAManager = (() => {
+  const SIDEBAR_STORAGE_KEY = 'wa_sidebar_collapsed';
+  const FLASH_TOAST_KEY = 'wa_flash_toast';
+
+  const state = {
+    whatsapp: { status: 'initializing', qrDataUrl: null, account: null, activeCampaignId: null },
+    confirmAction: null,
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  const escapeHtml = (value) =>
+    String(value ?? '').replace(/[&<>'"]/g, (ch) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[ch]
+    ));
+
+  const number = (value) => new Intl.NumberFormat().format(Number(value) || 0);
+  const pct = (part, total) => (total ? `${Math.round((part / total) * 100)}%` : '0%');
+  const successfulCount = (stats = {}) => (stats.sent || 0) + (stats.delivered || 0) + (stats.read || 0);
+  const deliveredCount = (stats = {}) => (stats.delivered || 0) + (stats.read || 0);
+
+  async function apiJson(url, options = {}) {
+    const response = await fetch(url, options);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+    return data;
+  }
+
+  function showToast(message, type = 'success') {
+    const toastRegion = $('toastRegion');
+    if (!toastRegion) return;
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    toastRegion.appendChild(toast);
+    window.setTimeout(() => toast.remove(), 4800);
+  }
+
+  function setFlashToast(message, type = 'success') {
+    try {
+      sessionStorage.setItem(FLASH_TOAST_KEY, JSON.stringify({ message, type }));
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  function consumeFlashToast() {
+    try {
+      const raw = sessionStorage.getItem(FLASH_TOAST_KEY);
+      if (!raw) return;
+      sessionStorage.removeItem(FLASH_TOAST_KEY);
+      const parsed = JSON.parse(raw);
+      if (parsed?.message) showToast(parsed.message, parsed.type || 'success');
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  function askConfirmation({ title, message, confirmLabel = 'Confirm', onConfirm }) {
+    const modal = $('confirmModal');
+    if (!modal) return;
+    $('confirmTitle').textContent = title;
+    $('confirmMessage').textContent = message;
+    const acceptBtn = $('confirmAccept');
+    acceptBtn.textContent = confirmLabel;
+    state.confirmAction = onConfirm;
+    modal.hidden = false;
+    acceptBtn.focus();
+  }
+
+  function closeConfirmation() {
+    const modal = $('confirmModal');
+    if (modal) modal.hidden = true;
+    state.confirmAction = null;
+  }
+
+  function formatDate(iso, short = false) {
+    if (!iso) return '—';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleDateString(
+      [],
+      short ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }
+    );
+  }
+
+  function formatTime(iso) {
+    if (!iso) return '—';
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return '0 KB';
+    return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
+  }
+
+  function iconUse(id) {
+    return `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+  }
+
+  function badge(status) {
+    return `<span class="badge badge-${escapeHtml(status)}">${escapeHtml(status)}</span>`;
+  }
+
+  function campaignRow(c, compact = false) {
+    const detailsHref = `/monitor?campaign=${encodeURIComponent(c.id)}`;
+    const middleCells = compact
+      ? `<td>${badge(c.status)}</td><td>${number(c.stats.total)}</td><td>${number(deliveredCount(c.stats))}</td><td>${number(c.stats.read)}</td><td>${formatDate(c.createdAt, true)}</td>`
+      : `<td>${formatDate(c.createdAt)}</td><td>${number(c.stats.total)}</td><td>${number(deliveredCount(c.stats))}</td><td>${number(c.stats.failed)}</td><td>${badge(c.status)}</td>`;
+
+    return `<tr><td><div class="campaign-cell"><span class="campaign-cell-icon">${iconUse('i-campaign')}</span><div><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml((c.template || 'Photo campaign').slice(0, 46))}</span></div></div></td>${middleCells}<td><a class="table-action" href="${detailsHref}">View details</a></td></tr>`;
+  }
+
+  function closeMobileNav() {
+    document.body.classList.remove('mobile-nav-open');
+    const scrim = $('sidebarScrim');
+    if (scrim) scrim.hidden = true;
+  }
+
+  function renderStatus(snapshot, onStatusHook) {
+    state.whatsapp = snapshot;
+    const labels = {
+      initializing: 'Connecting',
+      qr: 'Scan QR code',
+      authenticated: 'Authenticating',
+      ready: 'Connected',
+      disconnected: 'Disconnected',
+      auth_failure: 'Connection error',
+    };
+
+    const connectionPill = $('connectionPill');
+    const connectionText = $('connectionText');
+    if (connectionPill && connectionText) {
+      connectionPill.className = `connection-pill status-${snapshot.status}`;
+      connectionText.textContent = labels[snapshot.status] || snapshot.status;
+    }
+
+    const accountBlock = $('accountBlock');
+    if (accountBlock) {
+      const account = snapshot.account;
+      if (account && (account.pushname || account.number)) {
+        $('accountName').textContent = account.pushname || 'WhatsApp';
+        $('accountLabel').textContent = account.number ? `+${account.number}` : 'Connected account';
+        $('accountAvatar').textContent = (account.pushname || 'WA').slice(0, 2).toUpperCase();
+        accountBlock.hidden = false;
+      } else {
+        accountBlock.hidden = true;
+      }
+    }
+
+    const qrBanner = $('qrBanner');
+    const qrImage = $('qrImage');
+    if (qrBanner && qrImage) {
+      if (snapshot.status === 'qr' && snapshot.qrDataUrl) {
+        qrImage.src = snapshot.qrDataUrl;
+        qrBanner.hidden = false;
+      } else {
+        qrBanner.hidden = true;
+      }
+    }
+
+    if (typeof onStatusHook === 'function') {
+      onStatusHook(snapshot);
+    }
+  }
+
+  function restoreSidebarPreference() {
+    try {
+      if (localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true') {
+        document.body.classList.add('sidebar-collapsed');
+      }
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  function bindShellControls() {
+    const sidebarCollapse = $('sidebarCollapse');
+    if (sidebarCollapse) {
+      sidebarCollapse.addEventListener('click', () => {
+        const collapsed = document.body.classList.toggle('sidebar-collapsed');
+        try {
+          localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? 'true' : 'false');
+        } catch {
+          // Ignore storage failures
+        }
+      });
+    }
+
+    const mobileMenuBtn = $('mobileMenuBtn');
+    const sidebarScrim = $('sidebarScrim');
+    if (mobileMenuBtn && sidebarScrim) {
+      mobileMenuBtn.addEventListener('click', () => {
+        document.body.classList.add('mobile-nav-open');
+        sidebarScrim.hidden = false;
+      });
+      sidebarScrim.addEventListener('click', closeMobileNav);
+    }
+
+    const restartBtn = $('restartBtn');
+    if (restartBtn) {
+      restartBtn.addEventListener('click', async () => {
+        restartBtn.disabled = true;
+        try {
+          await apiJson('/api/whatsapp/restart', { method: 'POST' });
+          showToast('WhatsApp session is restarting.');
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          restartBtn.disabled = false;
+        }
+      });
+    }
+
+    const logoutBtn = $('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        askConfirmation({
+          title: 'Log out of WhatsApp?',
+          message: 'The saved WhatsApp session will be cleared and you will need to scan a new QR code.',
+          confirmLabel: 'Log out',
+          onConfirm: async () => {
+            try {
+              await apiJson('/api/whatsapp/logout', { method: 'POST' });
+              showToast('Logged out. Scan the new QR code to reconnect.');
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          },
+        });
+      });
+    }
+
+    const confirmCancel = $('confirmCancel');
+    const confirmModal = $('confirmModal');
+    const confirmAccept = $('confirmAccept');
+    if (confirmCancel) confirmCancel.addEventListener('click', closeConfirmation);
+    if (confirmModal) {
+      confirmModal.addEventListener('click', (e) => {
+        if (e.target === confirmModal) closeConfirmation();
+      });
+    }
+    if (confirmAccept) {
+      confirmAccept.addEventListener('click', async () => {
+        const action = state.confirmAction;
+        closeConfirmation();
+        if (action) await action();
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeConfirmation();
+        closeMobileNav();
+      }
+    });
+  }
+
+  function connectEvents({ onStatus, onCampaign, onCampaignDeleted } = {}) {
+    const source = new EventSource('/api/events');
+    source.addEventListener('status', (event) => {
+      renderStatus(JSON.parse(event.data), onStatus);
+    });
+    if (typeof onCampaign === 'function') {
+      source.addEventListener('campaign', (event) => {
+        onCampaign(JSON.parse(event.data));
+      });
+    }
+    if (typeof onCampaignDeleted === 'function') {
+      source.addEventListener('campaignDeleted', (event) => {
+        onCampaignDeleted(JSON.parse(event.data));
+      });
+    }
+    return source;
+  }
+
+  async function initShared(handlers = {}) {
+    restoreSidebarPreference();
+    bindShellControls();
+    consumeFlashToast();
+
+    try {
+      const status = await apiJson('/api/status');
+      renderStatus(status, handlers.onStatus);
+    } catch (err) {
+      showToast(`Could not load session status: ${err.message}`, 'error');
+    }
+
+    connectEvents(handlers);
+  }
+
+  return {
+    state,
+    $,
+    escapeHtml,
+    number,
+    pct,
+    successfulCount,
+    deliveredCount,
+    apiJson,
+    showToast,
+    setFlashToast,
+    askConfirmation,
+    closeConfirmation,
+    formatDate,
+    formatTime,
+    formatBytes,
+    iconUse,
+    badge,
+    campaignRow,
+    initShared,
+  };
+})();
