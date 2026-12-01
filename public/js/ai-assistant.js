@@ -55,10 +55,18 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
 
   // --- Tabs ---
   function switchTab(target) {
-    document.querySelectorAll('.ai-tab-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === target));
+    let activeBtn = null;
+    document.querySelectorAll('.ai-tab-btn').forEach((b) => {
+      const isMatch = b.dataset.tab === target;
+      b.classList.toggle('is-active', isMatch);
+      if (isMatch) activeBtn = b;
+    });
     document.querySelectorAll('.ai-tab-panel').forEach((panel) => {
       panel.hidden = panel.id !== `tab-${target}`;
     });
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   }
 
   document.querySelectorAll('.ai-tab-btn').forEach((btn) => {
