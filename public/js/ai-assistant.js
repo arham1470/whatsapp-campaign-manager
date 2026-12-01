@@ -46,6 +46,10 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
 
   const state = {
     config: null,
+    providerStatuses: {},
+    draftProviders: [],
+    editingProviderIds: new Set(),
+    providerTestResults: {},
     courses: [],
     conversations: [],
     editingCourseId: null,
@@ -89,7 +93,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     const wantEnabled = masterToggle.checked;
     if (wantEnabled && !state.config?.hasApiKey) {
       renderMasterSwitch();
-      showToast('Add and save your AI API key in "AI API & Prompt Settings" first.', 'error');
+      showToast('Add and save at least one enabled AI API provider in "AI APIs & Failover" first.', 'error');
       return;
     }
     try {
@@ -776,9 +780,12 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       });
       state.simHistory.push({ role: 'assistant', text: res.replyText });
       renderSimulator();
+      const viaLabel = res.providerName || res.provider
+        ? ` | Via: ${res.providerName || res.provider} (${res.model || ''})${res.failoverUsed ? ' [failover]' : ''}`
+        : '';
       simEls.debugMeta.textContent = `Detected Stage: ${res.meta?.stage} | Needs Human: ${
         res.meta?.needsHuman ? `YES (${res.meta.reason || 'review'})` : 'No'
-      }${res.meta?.brochureCourseId ? ` | Would attach brochure: ${res.meta.brochureCourseId}` : ''}`;
+      }${res.meta?.brochureCourseId ? ` | Would attach brochure: ${res.meta.brochureCourseId}` : ''}${viaLabel}`;
     } catch (err) {
       state.simHistory.pop();
       renderSimulator();
@@ -788,15 +795,435 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     }
   });
 
-  // --- Settings & Master Prompt Tab ---
+  // --- AI APIs & Failover Tab ---
+  const PROVIDER_PRESETS = {
+    gemini: {
+      name: 'Google Gemini (Free)',
+      type: 'gemini',
+      preset: 'gemini',
+      model: 'gemini-2.5-flash',
+      baseUrl: '',
+    },
+    groq: {
+      name: 'Groq (Free)',
+      type: 'openai_compatible',
+      preset: 'groq',
+      model: 'llama-3.3-70b-versatile',
+      baseUrl: 'https://api.groq.com/openai/v1/chat/completions',
+    },
+    openrouter: {
+      name: 'OpenRouter (:free)',
+      type: 'openai_compatible',
+      preset: 'openrouter',
+      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      baseUrl: 'https://openrouter.ai/api/v1/chat/completions',
+    },
+    cerebras: {
+      name: 'Cerebras (Free)',
+      type: 'openai_compatible',
+      preset: 'cerebras',
+      model: 'llama3.1-8b',
+      baseUrl: 'https://api.cerebras.ai/v1/chat/completions',
+    },
+    mistral: {
+      name: 'Mistral (Free)',
+      type: 'openai_compatible',
+      preset: 'mistral',
+      model: 'mistral-small-latest',
+      baseUrl: 'https://api.mistral.ai/v1/chat/completions',
+    },
+    github: {
+      name: 'GitHub Models (Free)',
+      type: 'openai_compatible',
+      preset: 'github',
+      model: 'gpt-4o-mini',
+      baseUrl: 'https://models.inference.ai.azure.com/chat/completions',
+    },
+    ollama: {
+      name: 'Ollama (Local)',
+      type: 'openai_compatible',
+      preset: 'ollama',
+      model: 'llama3.2',
+      baseUrl: 'http://localhost:11434/v1/chat/completions',
+    },
+    custom: {
+      name: 'Custom OpenAI-Compatible',
+      type: 'openai_compatible',
+      preset: 'custom',
+      model: '',
+      baseUrl: '',
+    },
+  };
+
+  const apiEls = {
+    form: $('aiApisForm'),
+    timeoutSec: $('providerTimeoutSecInput'),
+    cooldownSec: $('cooldownSecInput'),
+    list: $('providersList'),
+    saveBtn: $('saveApisConfigBtn'),
+    badge: $('activeProvidersBadge'),
+  };
+
+  function makeLocalProviderId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    return `prov-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  }
+
+  function cloneProvidersForDraft(list) {
+    return (Array.isArray(list) ? list : []).map((p) => ({
+      ...p,
+      pendingApiKey: '',
+      clearApiKey: false,
+    }));
+  }
+
+  function syncDraftProvidersFromDom() {
+    if (!apiEls.list) return;
+    const cards = apiEls.list.querySelectorAll('.ai-provider-card[data-id]');
+    if (!cards.length) return;
+    const byId = new Map(state.draftProviders.map((p) => [p.id, p]));
+    const updated = [];
+    cards.forEach((card) => {
+      const id = card.dataset.id;
+      const existing = byId.get(id);
+      if (!existing) return;
+      const nameEl = card.querySelector('[data-field="name"]');
+      const typeEl = card.querySelector('[data-field="type"]');
+      const modelEl = card.querySelector('[data-field="model"]');
+      const baseUrlEl = card.querySelector('[data-field="baseUrl"]');
+      const apiKeyEl = card.querySelector('[data-field="apiKey"]');
+      const enabledEl = card.querySelector('[data-field="enabled"]');
+
+      updated.push({
+        ...existing,
+        name: nameEl ? nameEl.value.trim() : existing.name,
+        type: typeEl ? typeEl.value : existing.type,
+        model: modelEl ? modelEl.value.trim() : existing.model,
+        baseUrl: baseUrlEl ? baseUrlEl.value.trim() : existing.baseUrl,
+        pendingApiKey: apiKeyEl ? apiKeyEl.value.trim() : existing.pendingApiKey || '',
+        enabled: enabledEl ? enabledEl.checked : existing.enabled !== false,
+      });
+    });
+    state.draftProviders = updated;
+  }
+
+  function getProviderStatusPill(p) {
+    if (p.enabled === false) {
+      return '<span class="tag-pill">Disabled</span>';
+    }
+    const isLocal = p.type === 'openai_compatible' && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(p.baseUrl || '');
+    const hasKey = (!p.clearApiKey && p.hasApiKey) || Boolean(p.pendingApiKey) || isLocal;
+    if (!hasKey) {
+      return '<span class="tag-pill">Needs API key</span>';
+    }
+    const runtime = state.providerStatuses?.[p.id];
+    if (runtime?.status === 'cooldown' && runtime.cooldownRemainingSec > 0) {
+      return `<span class="tag-pill">Cooldown (${runtime.cooldownRemainingSec}s)</span>`;
+    }
+    if (runtime?.lastError && runtime.status === 'error') {
+      return '<span class="tag-pill">Last call failed</span>';
+    }
+    if (runtime?.lastSuccessAt) {
+      return `<span class="tag-pill">Healthy${runtime.lastLatencyMs ? ` · ${runtime.lastLatencyMs}ms` : ''}</span>`;
+    }
+    return '<span class="tag-pill">Ready</span>';
+  }
+
+  function formatEndpointHost(baseUrl) {
+    const raw = String(baseUrl || '').trim();
+    if (!raw) return '';
+    try {
+      return new URL(raw).host;
+    } catch {
+      return raw;
+    }
+  }
+
+  function protocolLabel(type) {
+    if (type === 'gemini') return 'Google Gemini';
+    if (type === 'openai') return 'OpenAI';
+    return 'OpenAI-Compatible';
+  }
+
+  function renderProvidersList() {
+    const enabledReadyCount = (state.config?.providers || []).filter((p) => p.enabled !== false && p.hasApiKey).length;
+    if (apiEls.badge) {
+      apiEls.badge.textContent = `${enabledReadyCount}`;
+    }
+
+    if (!state.draftProviders.length) {
+      apiEls.list.innerHTML =
+        '<div class="library-empty">No AI API providers configured yet. Click one of the free presets above (such as Google Gemini, Groq, or OpenRouter) to add your first provider and backups.</div>';
+      return;
+    }
+
+    apiEls.list.innerHTML = state.draftProviders
+      .map((p, idx) => {
+        const isEditing = state.editingProviderIds.has(p.id);
+        const priorityText = idx === 0 ? '#1 Primary' : `#${idx + 1} Fallback`;
+        const showBaseUrl = p.type === 'openai_compatible';
+        const hasSavedKey = !p.clearApiKey && p.hasApiKey;
+        const keyPlaceholder = p.isLocal
+          ? 'Optional for local endpoint'
+          : hasSavedKey
+          ? `Saved (${p.apiKeyMasked}) — leave blank to keep`
+          : 'Paste API key';
+        const testNote = state.providerTestResults[p.id];
+        const runtime = state.providerStatuses?.[p.id];
+
+        const keySummary = p.pendingApiKey
+          ? 'Key entered (unsaved)'
+          : p.isLocal
+          ? 'Local endpoint'
+          : hasSavedKey
+          ? p.apiKeyMasked || 'Saved'
+          : 'No key';
+        const hostSummary = showBaseUrl && p.baseUrl ? formatEndpointHost(p.baseUrl) : '';
+
+        const editorHtml = isEditing
+          ? `
+            <div class="ai-provider-editor">
+              <div class="ai-provider-grid">
+                <div class="field">
+                  <label>Provider Label</label>
+                  <input type="text" data-field="name" value="${escapeHtml(p.name || '')}" placeholder="e.g. Groq Free Backup" />
+                </div>
+                <div class="field">
+                  <label>API Protocol</label>
+                  <select data-field="type">
+                    <option value="gemini" ${p.type === 'gemini' ? 'selected' : ''}>Google Gemini API</option>
+                    <option value="openai_compatible" ${p.type === 'openai_compatible' ? 'selected' : ''}>OpenAI-Compatible (Groq, OpenRouter, Mistral, Ollama...)</option>
+                    <option value="openai" ${p.type === 'openai' ? 'selected' : ''}>OpenAI Official API</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Model Name</label>
+                  <input type="text" data-field="model" value="${escapeHtml(p.model || '')}" placeholder="e.g. gemini-2.5-flash or llama-3.3-70b-versatile" />
+                </div>
+                <div class="field">
+                  <label>API Key <span class="subtle">${hasSavedKey ? `(${escapeHtml(p.apiKeySource || 'saved')})` : ''}</span></label>
+                  <div class="ai-provider-key-row">
+                    <input type="password" data-field="apiKey" value="${escapeHtml(p.pendingApiKey || '')}" placeholder="${escapeHtml(keyPlaceholder)}" autocomplete="off" />
+                    ${hasSavedKey && !p.isLocal ? `<button class="btn btn-secondary btn-xs" type="button" data-action="clear-key" data-id="${escapeHtml(p.id)}">Clear</button>` : ''}
+                  </div>
+                </div>
+                <div class="field ai-field-full" ${showBaseUrl ? '' : 'hidden'}>
+                  <label>Chat Completions URL</label>
+                  <input type="url" data-field="baseUrl" value="${escapeHtml(p.baseUrl || '')}" placeholder="https://api.groq.com/openai/v1/chat/completions" />
+                </div>
+              </div>
+              <div class="ai-provider-editor-foot">
+                <button class="btn btn-secondary btn-xs" type="button" data-action="toggle-edit" data-id="${escapeHtml(p.id)}">Done editing</button>
+              </div>
+            </div>
+          `
+          : `
+            <div class="ai-provider-summary" data-action="toggle-edit" data-id="${escapeHtml(p.id)}" role="button" tabindex="0" title="Click to edit provider">
+              <span class="ai-provider-chip"><strong>Model:</strong> ${escapeHtml(p.model || 'Not set')}</span>
+              <span class="ai-provider-chip"><strong>Protocol:</strong> ${escapeHtml(protocolLabel(p.type))}</span>
+              ${hostSummary ? `<span class="ai-provider-chip"><strong>Host:</strong> ${escapeHtml(hostSummary)}</span>` : ''}
+              <span class="ai-provider-chip"><strong>Key:</strong> ${escapeHtml(keySummary)}</span>
+              <span class="ai-provider-edit-hint">Click to edit</span>
+            </div>
+          `;
+
+        return `
+          <div class="ai-provider-card${p.enabled === false ? ' is-disabled' : ''}${isEditing ? ' is-editing' : ''}" data-id="${escapeHtml(p.id)}">
+            <div class="ai-provider-head">
+              <div class="ai-provider-title">
+                <span class="ai-provider-priority">${priorityText}</span>
+                <strong>${escapeHtml(p.name || 'AI Provider')}</strong>
+                ${getProviderStatusPill(p)}
+              </div>
+              <div class="ai-provider-controls">
+                <label class="ai-checkbox-row" style="margin-right:6px;">
+                  <input type="checkbox" data-field="enabled" ${p.enabled !== false ? 'checked' : ''} />
+                  <span>Enabled</span>
+                </label>
+                <button class="btn btn-secondary btn-xs" type="button" data-action="move-up" data-id="${escapeHtml(p.id)}" ${idx === 0 ? 'disabled' : ''}>Up</button>
+                <button class="btn btn-secondary btn-xs" type="button" data-action="move-down" data-id="${escapeHtml(p.id)}" ${idx === state.draftProviders.length - 1 ? 'disabled' : ''}>Down</button>
+                <button class="btn btn-secondary btn-xs" type="button" data-action="test" data-id="${escapeHtml(p.id)}">Test</button>
+                <button class="btn btn-secondary btn-xs" type="button" data-action="toggle-edit" data-id="${escapeHtml(p.id)}">${isEditing ? 'Collapse' : 'Edit'}</button>
+                <button class="icon-btn danger-icon" type="button" data-action="remove" data-id="${escapeHtml(p.id)}" title="Remove provider"><svg><use href="#i-trash"/></svg></button>
+              </div>
+            </div>
+            ${editorHtml}
+            ${testNote ? `<div class="ai-provider-test-note ${testNote.ok ? 'is-ok' : 'is-error'}">${escapeHtml(testNote.message)}</div>` : ''}
+            ${!testNote && runtime?.lastError ? `<div class="ai-provider-test-note is-error">Last runtime error: ${escapeHtml(runtime.lastError)}</div>` : ''}
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  document.querySelectorAll('.ai-preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = PROVIDER_PRESETS[btn.dataset.preset];
+      if (!preset) return;
+      syncDraftProvidersFromDom();
+      const sameCount = state.draftProviders.filter((p) => p.preset === preset.preset).length;
+      const newId = makeLocalProviderId();
+      state.draftProviders.push({
+        id: newId,
+        name: sameCount > 0 ? `${preset.name} #${sameCount + 1}` : preset.name,
+        type: preset.type,
+        preset: preset.preset,
+        model: preset.model,
+        baseUrl: preset.baseUrl,
+        enabled: true,
+        hasApiKey: false,
+        apiKeySource: 'none',
+        apiKeyMasked: '',
+        isLocal: preset.preset === 'ollama',
+        pendingApiKey: '',
+        clearApiKey: false,
+      });
+      state.editingProviderIds.add(newId);
+      renderProvidersList();
+    });
+  });
+
+  apiEls.list.addEventListener('change', (e) => {
+    const field = e.target?.dataset?.field;
+    if (field === 'type') {
+      syncDraftProvidersFromDom();
+      const card = e.target.closest('.ai-provider-card');
+      const id = card?.dataset?.id;
+      const item = state.draftProviders.find((p) => p.id === id);
+      if (item && !item.model) {
+        item.model = item.type === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini';
+      }
+      renderProvidersList();
+    } else if (field === 'enabled') {
+      syncDraftProvidersFromDom();
+      renderProvidersList();
+    }
+  });
+
+  apiEls.list.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-action="toggle-edit"]')) {
+      e.preventDefault();
+      e.target.closest('[data-action="toggle-edit"]').click();
+    }
+  });
+
+  apiEls.list.addEventListener('click', async (e) => {
+    const trigger = e.target.closest('[data-action]');
+    if (!trigger) return;
+    const action = trigger.dataset.action;
+    const id = trigger.dataset.id;
+    syncDraftProvidersFromDom();
+    const idx = state.draftProviders.findIndex((p) => p.id === id);
+    if (idx === -1) return;
+
+    if (action === 'toggle-edit') {
+      if (state.editingProviderIds.has(id)) {
+        state.editingProviderIds.delete(id);
+      } else {
+        state.editingProviderIds.add(id);
+      }
+      renderProvidersList();
+    } else if (action === 'move-up' && idx > 0) {
+      const [item] = state.draftProviders.splice(idx, 1);
+      state.draftProviders.splice(idx - 1, 0, item);
+      renderProvidersList();
+    } else if (action === 'move-down' && idx < state.draftProviders.length - 1) {
+      const [item] = state.draftProviders.splice(idx, 1);
+      state.draftProviders.splice(idx + 1, 0, item);
+      renderProvidersList();
+    } else if (action === 'clear-key') {
+      state.draftProviders[idx].clearApiKey = true;
+      state.draftProviders[idx].pendingApiKey = '';
+      state.draftProviders[idx].hasApiKey = false;
+      state.draftProviders[idx].apiKeyMasked = '';
+      renderProvidersList();
+    } else if (action === 'remove') {
+      state.draftProviders.splice(idx, 1);
+      state.editingProviderIds.delete(id);
+      delete state.providerTestResults[id];
+      renderProvidersList();
+    } else if (action === 'test') {
+      const item = state.draftProviders[idx];
+      trigger.disabled = true;
+      trigger.textContent = 'Testing...';
+      try {
+        const res = await apiJson('/api/ai/providers/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: item.id,
+            name: item.name,
+            type: item.type,
+            model: item.model,
+            baseUrl: item.baseUrl,
+            apiKey: item.pendingApiKey || undefined,
+          }),
+        });
+        state.providerStatuses = res.providerStatuses || state.providerStatuses;
+        state.providerTestResults[id] = {
+          ok: true,
+          message: `Connected (${res.latencyMs}ms) · Model replied: "${res.sampleReply}"`,
+        };
+        showToast(`${item.name} is working (${res.latencyMs}ms).`);
+      } catch (err) {
+        state.providerTestResults[id] = {
+          ok: false,
+          message: `Test failed: ${err.message}`,
+        };
+        showToast(`${item.name}: ${err.message}`, 'error');
+      } finally {
+        renderProvidersList();
+      }
+    }
+  });
+
+  apiEls.form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    syncDraftProvidersFromDom();
+    apiEls.saveBtn.disabled = true;
+    try {
+      const payloadProviders = state.draftProviders.map((p) => {
+        const out = {
+          id: p.id,
+          name: p.name,
+          type: p.type,
+          preset: p.preset,
+          model: p.model,
+          baseUrl: p.baseUrl,
+          enabled: p.enabled !== false,
+        };
+        if (p.clearApiKey) out.clearApiKey = true;
+        else if (p.pendingApiKey) out.apiKey = p.pendingApiKey;
+        return out;
+      });
+
+      const res = await apiJson('/api/ai/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          providers: payloadProviders,
+          providerTimeoutSec: Number(apiEls.timeoutSec.value) || 15,
+          cooldownSec: Number(apiEls.cooldownSec.value) ?? 120,
+        }),
+      });
+      state.config = res.config;
+      state.providerStatuses = res.providerStatuses || {};
+      state.draftProviders = cloneProvidersForDraft(res.config.providers || []);
+      state.editingProviderIds.clear();
+      renderConfigForm();
+      showToast('API providers and failover order saved.');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      apiEls.saveBtn.disabled = false;
+    }
+  });
+
+  // --- Prompt & Behavior Tab ---
   const cfgEls = {
     form: $('aiConfigForm'),
-    provider: $('aiProviderSelect'),
-    model: $('aiModelInput'),
-    apiKey: $('aiApiKeyInput'),
-    apiKeyStatus: $('apiKeyStatusBadge'),
-    baseUrlField: $('aiBaseUrlField'),
-    baseUrl: $('aiBaseUrlInput'),
     campusName: $('campusNameInput'),
     campusInfo: $('campusInfoInput'),
     debounceSec: $('debounceSecInput'),
@@ -810,26 +1237,14 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     savePromptBtn: $('savePromptBtn'),
   };
 
-  function syncProviderUi() {
-    cfgEls.baseUrlField.hidden = cfgEls.provider.value !== 'openai_compatible';
-  }
-
-  cfgEls.provider.addEventListener('change', () => {
-    syncProviderUi();
-    if (cfgEls.provider.value === 'gemini' && cfgEls.model.value.startsWith('gpt-')) {
-      cfgEls.model.value = 'gemini-2.5-flash';
-    } else if (cfgEls.provider.value === 'openai' && cfgEls.model.value.startsWith('gemini')) {
-      cfgEls.model.value = 'gpt-4o-mini';
-    }
-  });
-
   function renderConfigForm() {
     const c = state.config;
     if (!c) return;
     renderMasterSwitch();
-    cfgEls.provider.value = c.provider || 'gemini';
-    cfgEls.model.value = c.model || 'gemini-2.5-flash';
-    cfgEls.baseUrl.value = c.baseUrl || '';
+    apiEls.timeoutSec.value = c.providerTimeoutSec ?? 15;
+    apiEls.cooldownSec.value = c.cooldownSec ?? 120;
+    renderProvidersList();
+
     cfgEls.campusName.value = c.campusName || '';
     cfgEls.campusInfo.value = c.campusInfo || '';
     cfgEls.debounceSec.value = c.debounceSec ?? 4;
@@ -838,11 +1253,6 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     cfgEls.whitelistNumbers.value = c.whitelistNumbers || '';
     cfgEls.ignoreGroups.checked = c.ignoreGroups !== false;
     cfgEls.sendTyping.checked = c.sendTyping !== false;
-    cfgEls.apiKey.value = '';
-    cfgEls.apiKeyStatus.textContent = c.hasApiKey
-      ? `(Configured via ${c.apiKeySource}: ${c.apiKeyMasked})`
-      : '(Not configured)';
-    syncProviderUi();
   }
 
   async function loadConfigAndPrompt() {
@@ -851,6 +1261,8 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       apiJson('/api/ai/prompt'),
     ]);
     state.config = cfgRes.config;
+    state.providerStatuses = cfgRes.providerStatuses || {};
+    state.draftProviders = cloneProvidersForDraft(cfgRes.config?.providers || []);
     renderConfigForm();
     cfgEls.promptInput.value = promptRes.content || '';
   }
@@ -860,9 +1272,6 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     cfgEls.saveBtn.disabled = true;
     try {
       const payload = {
-        provider: cfgEls.provider.value,
-        model: cfgEls.model.value.trim(),
-        baseUrl: cfgEls.baseUrl.value.trim(),
         campusName: cfgEls.campusName.value.trim(),
         campusInfo: cfgEls.campusInfo.value,
         debounceSec: Number(cfgEls.debounceSec.value) || 4,
@@ -872,17 +1281,15 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
         ignoreGroups: cfgEls.ignoreGroups.checked,
         sendTyping: cfgEls.sendTyping.checked,
       };
-      if (cfgEls.apiKey.value.trim()) {
-        payload.apiKey = cfgEls.apiKey.value.trim();
-      }
       const res = await apiJson('/api/ai/config', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
       state.config = res.config;
+      state.providerStatuses = res.providerStatuses || state.providerStatuses;
       renderConfigForm();
-      showToast('AI settings saved.');
+      showToast('Campus profile & behavior settings saved.');
     } catch (err) {
       showToast(err.message, 'error');
     } finally {
@@ -914,6 +1321,8 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       onAiConfig: (payload) => {
         if (payload?.config) {
           state.config = payload.config;
+          state.providerStatuses = payload.providerStatuses || state.providerStatuses;
+          state.draftProviders = cloneProvidersForDraft(payload.config.providers || []);
           renderConfigForm();
         }
       },

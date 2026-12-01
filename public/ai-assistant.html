@@ -133,8 +133,11 @@
             <button class="ai-tab-btn" type="button" data-tab="simulator">
               Test Simulator
             </button>
+            <button class="ai-tab-btn" type="button" data-tab="apis">
+              AI APIs &amp; Failover <span id="activeProvidersBadge" class="ai-tab-badge">0</span>
+            </button>
             <button class="ai-tab-btn" type="button" data-tab="settings">
-              AI API &amp; Prompt Settings
+              Prompt &amp; Behavior
             </button>
           </div>
 
@@ -325,36 +328,64 @@
             </article>
           </div>
 
-          <!-- TAB 4: AI SETTINGS & MASTER PROMPT -->
+          <!-- TAB 4: AI APIS & FAILOVER -->
+          <div id="tab-apis" class="ai-tab-panel" hidden>
+            <article class="card ai-settings-card">
+              <div class="card-heading">
+                <div>
+                  <h3>AI APIs &amp; Automatic Failover</h3>
+                  <p>Add multiple free or paid API providers in priority order. If the top provider fails, times out, or hits a rate limit, the next enabled provider replies automatically.</p>
+                </div>
+              </div>
+
+              <form id="aiApisForm">
+                <div class="ai-failover-bar">
+                  <div class="field">
+                    <label for="providerTimeoutSecInput">Timeout per API (sec)</label>
+                    <input id="providerTimeoutSecInput" type="number" min="5" max="60" value="15" />
+                  </div>
+                  <div class="field">
+                    <label for="cooldownSecInput">Cooldown on error / rate limit (sec)</label>
+                    <input id="cooldownSecInput" type="number" min="0" max="3600" value="120" />
+                  </div>
+                </div>
+
+                <div class="ai-preset-section">
+                  <div class="label-row">
+                    <label>Add Free / Custom AI Provider</label>
+                    <span class="subtle">Click a preset to append to your failover chain</span>
+                  </div>
+                  <div class="ai-preset-bar">
+                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="gemini">+ Google Gemini (Free)</button>
+                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="groq">+ Groq (Free)</button>
+                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="openrouter">+ OpenRouter (:free)</button>
+                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="cerebras">+ Cerebras (Free)</button>
+                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="mistral">+ Mistral (Free)</button>
+                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="github">+ GitHub Models (Free)</button>
+                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="ollama">+ Ollama (Local)</button>
+                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="custom">+ Custom OpenAI-Compatible</button>
+                  </div>
+                </div>
+
+                <div id="providersList" class="ai-providers-list"></div>
+
+                <div class="library-form-actions" style="margin-top:16px;">
+                  <button id="saveApisConfigBtn" class="btn btn-primary btn-sm" type="submit">Save APIs &amp; Failover Order</button>
+                </div>
+              </form>
+            </article>
+          </div>
+
+          <!-- TAB 5: PROMPT & BEHAVIOR SETTINGS -->
           <div id="tab-settings" class="ai-tab-panel" hidden>
             <article class="card ai-settings-card" style="margin-bottom:18px;">
               <div class="card-heading">
                 <div>
-                  <h3>AI API &amp; Automation Settings</h3>
-                  <p>Supports Google Gemini, OpenAI, or any OpenAI-compatible API endpoint (Groq, OpenRouter, etc.).</p>
+                  <h3>Campus Profile &amp; Automation Behavior</h3>
+                  <p>Configure campus details, reply batching, human takeover pause, and Safe Test Mode.</p>
                 </div>
               </div>
               <form id="aiConfigForm" class="ai-settings-grid">
-                <div class="field">
-                  <label for="aiProviderSelect">AI Provider</label>
-                  <select id="aiProviderSelect">
-                    <option value="gemini">Google Gemini API</option>
-                    <option value="openai">OpenAI API</option>
-                    <option value="openai_compatible">OpenAI-Compatible Custom Endpoint</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="aiModelInput">Model Name</label>
-                  <input id="aiModelInput" type="text" placeholder="gemini-2.5-flash or gpt-4o-mini" />
-                </div>
-                <div class="field">
-                  <label for="aiApiKeyInput">API Key <span id="apiKeyStatusBadge" class="subtle"></span></label>
-                  <input id="aiApiKeyInput" type="password" placeholder="Paste new API key (leave blank to keep saved/env key)" autocomplete="off" />
-                </div>
-                <div class="field" id="aiBaseUrlField">
-                  <label for="aiBaseUrlInput">Custom Chat Completions URL (for compatible APIs)</label>
-                  <input id="aiBaseUrlInput" type="url" placeholder="https://api.groq.com/openai/v1/chat/completions" />
-                </div>
                 <div class="field">
                   <label for="campusNameInput">Campus / Institution Name</label>
                   <input id="campusNameInput" type="text" placeholder="e.g. Horizon Institute of Technology" />
@@ -391,7 +422,7 @@
                   </label>
                 </div>
                 <div class="library-form-actions ai-field-full">
-                  <button id="saveAiConfigBtn" class="btn btn-primary btn-sm" type="submit">Save AI settings</button>
+                  <button id="saveAiConfigBtn" class="btn btn-primary btn-sm" type="submit">Save Behavior Settings</button>
                 </div>
               </form>
             </article>

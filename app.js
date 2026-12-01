@@ -38,7 +38,12 @@ const {
   isChatPaused,
   conversationsToCsv,
 } = require('./lib/aiStore');
-const { generateAmbassadorReply } = require('./lib/aiResponder');
+const {
+  generateAmbassadorReply,
+  testAiProvider,
+  getProviderStatuses,
+  clearProviderCooldown,
+} = require('./lib/aiResponder');
 const { generateLeadsPdfBuffer } = require('./lib/pdfReport');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -529,17 +534,40 @@ app.delete('/api/contact-lists/:id', (req, res) => {
 
 // --- AI Campus Marketing Ambassador & Plain-Text Course Knowledge Base routes ---
 app.get('/api/ai/config', (_req, res) => {
-  res.json({ config: getPublicAiConfig() });
+  res.json({
+    config: getPublicAiConfig(),
+    providerStatuses: getProviderStatuses(),
+  });
 });
 
 app.put('/api/ai/config', (req, res) => {
   try {
     const config = updateAiConfig(req.body || {});
-    waService.emit('aiConfig', { config });
-    res.json({ config });
+    if (Array.isArray(req.body?.providers)) {
+      for (const p of config.providers || []) {
+        clearProviderCooldown(p.id);
+      }
+    }
+    const providerStatuses = getProviderStatuses();
+    waService.emit('aiConfig', { config, providerStatuses });
+    res.json({ config, providerStatuses });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
+});
+
+app.post('/api/ai/providers/test', async (req, res) => {
+  try {
+    const result = await testAiProvider(req.body || {});
+    res.json({ ...result, providerStatuses: getProviderStatuses() });
+  } catch (err) {
+    res.status(400).json({ error: err.message, providerStatuses: getProviderStatuses() });
+  }
+});
+
+app.post('/api/ai/providers/:id/reset-cooldown', (req, res) => {
+  clearProviderCooldown(req.params.id);
+  res.json({ ok: true, providerStatuses: getProviderStatuses() });
 });
 
 app.get('/api/ai/prompt', (_req, res) => {
