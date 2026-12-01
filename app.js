@@ -1,0 +1,266 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const express = require('express');
+const multer = require('multer');
+const { WhatsAppService } = require('./lib/whatsappService');
+const {
+  parseRecipientsInput,
+  summarizeCampaign,
+  getCampaignStats,
+  exportCampaignCsv,
+} = require('./lib/campaignStore');
+
+const PORT = Number(process.env.PORT) || 3000;
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
+
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 16 * 1024 * 1024 },
+});
+
+const app = express();
+const waService = new WhatsAppService();
+
+app.use(express.json({ limit: '5mb' }));
+app.use(express.static(PUBLIC_DIR));
+app.use('/uploads', express.static(UPLOADS_DIR));
+
+/** Save an uploaded image buffer to `uploads/` and return metadata. */
+function saveUploadedPhoto(file) {
+  if (!file) return null;
+  if (!file.mimetype || !file.mimetype.startsWith('image/')) {
+    throw new Error('Uploaded photo must be an image file (JPG, PNG, WebP, GIF).');
+  }
+  const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
+  const filename = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+  const fullPath = path.join(UPLOADS_DIR, filename);
+  fs.writeFileSync(fullPath, file.buffer);
+  return {
+    filename,
+    originalName: file.originalname,
+    mimetype: file.mimetype,
+    size: file.size,
+    path: fullPath,
+    url: `/uploads/${filename}`,
+  };
+}
+
+// --- Server-Sent Events for real-time UI updates ---
+app.get('/api/events', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders?.();
+
+  const sendEvent = (event, data) => {
+    res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+  };
+
+  sendEvent('status', waService.getStatusSnapshot());
+
+  const onStatus = (snapshot) => sendEvent('status', snapshot);
+  const onCampaign = (payload) => sendEvent('campaign', payload);
+  const onCampaignDeleted = (payload) => sendEvent('campaignDeleted', payload);
+
+  waService.on('status', onStatus);
+  waService.on('campaign', onCampaign);
+  waService.on('campaignDeleted', onCampaignDeleted);
+
+  const heartbeat = setInterval(() => {
+    res.write(': ping\n\n');
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    waService.off('status', onStatus);
+    waService.off('campaign', onCampaign);
+    waService.off('campaignDeleted', onCampaignDeleted);
+  });
+});
+
+// --- WhatsApp session routes ---
+app.get('/api/status', (_req, res) => {
+  res.json(waService.getStatusSnapshot());
+});
+
+app.post('/api/whatsapp/restart', async (_req, res) => {
+  await waService.restartClient();
+  res.json({ ok: true });
+});
+
+app.post('/api/whatsapp/logout', async (_req, res) => {
+  await waService.logoutClient();
+  res.json({ ok: true });
+});
+
+// --- Import preview route ---
+app.post(
+  '/api/import-preview',
+  upload.single('contactsFile'),
+  (req, res) => {
+    try {
+      const fileText = req.file ? req.file.buffer.toString('utf8') : '';
+      const rawText = [fileText, req.body.numbersText || ''].filter(Boolean).join('\n');
+      const result = parseRecipientsInput({
+        rawText,
+        defaultCountryCode: req.body.defaultCountryCode || '',
+      });
+      res.json({
+        totalValid: result.recipients.length,
+        invalidCount: result.invalidCount,
+        duplicateCount: result.duplicateCount,
+        sample: result.recipients.slice(0, 10),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  }
+);
+
+// --- Campaign management & tracking routes ---
+app.get('/api/campaigns', (_req, res) => {
+  res.json({ campaigns: waService.listCampaignSummaries() });
+});
+
+app.get('/api/campaigns/:id', (req, res) => {
+  const campaign = waService.getCampaign(req.params.id);
+  if (!campaign) {
+    return res.status(404).json({ error: 'Campaign not found.' });
+  }
+  res.json({
+    ...summarizeCampaign(campaign),
+    recipients: campaign.recipients,
+  });
+});
+
+app.post(
+  '/api/campaigns',
+  upload.fields([
+    { name: 'photo', maxCount: 1 },
+    { name: 'contactsFile', maxCount: 1 },
+  ]),
+  (req, res) => {
+    try {
+      const name = String(req.body.name || '').trim() || `Campaign ${new Date().toLocaleString()}`;
+      const template = String(req.body.template || '').trim();
+      const defaultCountryCode = String(req.body.defaultCountryCode || '').trim();
+      const minDelaySec = Math.max(1, Number(req.body.minDelaySec) || 5);
+      const maxDelaySec = Math.max(minDelaySec, Number(req.body.maxDelaySec) || 10);
+
+      const photoFile = req.files?.photo?.[0] || null;
+      const contactsFile = req.files?.contactsFile?.[0] || null;
+
+      if (!template && !photoFile) {
+        return res.status(400).json({ error: 'Provide a message template or a photo.' });
+      }
+
+      const fileText = contactsFile ? contactsFile.buffer.toString('utf8') : '';
+      const rawText = [fileText, req.body.numbersText || ''].filter(Boolean).join('\n');
+      const parsed = parseRecipientsInput({ rawText, defaultCountryCode });
+
+      if (parsed.recipients.length === 0) {
+        return res.status(400).json({
+          error: 'No valid phone numbers found. Include country code or set a Default Country Code.',
+        });
+      }
+
+      const media = saveUploadedPhoto(photoFile);
+      const campaign = {
+        id: crypto.randomUUID(),
+        name,
+        template,
+        media,
+        defaultCountryCode,
+        minDelaySec,
+        maxDelaySec,
+        status: 'draft',
+        createdAt: new Date().toISOString(),
+        startedAt: null,
+        completedAt: null,
+        recipients: parsed.recipients,
+      };
+
+      waService.addCampaign(campaign);
+
+      res.status(201).json({
+        campaign: summarizeCampaign(campaign),
+        importSummary: {
+          valid: parsed.recipients.length,
+          invalid: parsed.invalidCount,
+          duplicates: parsed.duplicateCount,
+        },
+      });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  }
+);
+
+app.post('/api/campaigns/:id/start', async (req, res) => {
+  try {
+    const campaign = await waService.startCampaign(req.params.id);
+    res.json({ campaign: summarizeCampaign(campaign) });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/campaigns/:id/pause', (req, res) => {
+  try {
+    const campaign = waService.pauseCampaign(req.params.id);
+    res.json({ campaign: summarizeCampaign(campaign) });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/campaigns/:id/stop', (req, res) => {
+  try {
+    const campaign = waService.stopCampaign(req.params.id);
+    res.json({ campaign: summarizeCampaign(campaign) });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/campaigns/:id', (req, res) => {
+  try {
+    const deleted = waService.deleteCampaign(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ error: 'Campaign not found.' });
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/campaigns/:id/export', (req, res) => {
+  const campaign = waService.getCampaign(req.params.id);
+  if (!campaign) {
+    return res.status(404).json({ error: 'Campaign not found.' });
+  }
+  const csv = exportCampaignCsv(campaign);
+  const safeName = campaign.name.replace(/[^a-zA-Z0-9_-]+/g, '_');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeName}-tracking.csv"`);
+  res.send(csv);
+});
+
+app.get('/api/campaigns/:id/stats', (req, res) => {
+  const campaign = waService.getCampaign(req.params.id);
+  if (!campaign) {
+    return res.status(404).json({ error: 'Campaign not found.' });
+  }
+  res.json({ stats: getCampaignStats(campaign) });
+});
+
+app.listen(PORT, () => {
+  console.log(`WhatsApp Management UI running at http://localhost:${PORT}`);
+});

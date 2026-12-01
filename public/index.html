@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Bulk Manager</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark" aria-hidden="true">WA</div>
+      <div>
+        <h1 class="brand-title">WhatsApp Bulk Manager</h1>
+        <p class="brand-subtitle">Import numbers, send photo templates, and track delivery</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div id="connectionPill" class="status-pill status-initializing">
+        <span class="status-dot"></span>
+        <span id="connectionText">Initializing...</span>
+      </div>
+      <span id="accountLabel" class="account-label" hidden></span>
+      <button id="restartBtn" class="btn btn-secondary btn-sm" type="button">Restart</button>
+      <button id="logoutBtn" class="btn btn-danger-outline btn-sm" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="qrBanner" class="card qr-banner" hidden>
+      <div class="qr-banner-content">
+        <div>
+          <h2>Link your WhatsApp account</h2>
+          <p class="muted">
+            Open WhatsApp on your phone → <strong>Linked devices</strong> → <strong>Link a device</strong>, then scan this QR code.
+          </p>
+        </div>
+        <div class="qr-frame">
+          <img id="qrImage" alt="WhatsApp QR Code" />
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <div class="workspace-grid">
+      <!-- Left: Campaign Builder -->
+      <section class="card panel-builder">
+        <div class="panel-header">
+          <h2>New Bulk Campaign</h2>
+          <span class="muted">Template + optional photo</span>
+        </div>
+
+        <form id="campaignForm" class="form-stack">
+          <div class="field">
+            <label for="campaignName">Campaign Name</label>
+            <input id="campaignName" name="name" type="text" placeholder="e.g. December Promo" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="contactsFile">Import CSV / TXT File</label>
+              <input id="contactsFile" name="contactsFile" type="file" accept=".csv,.txt" />
+            </div>
+            <div class="field field-compact">
+              <label for="defaultCountryCode">Default Country Code</label>
+              <input id="defaultCountryCode" name="defaultCountryCode" type="text" placeholder="e.g. 91 or 1" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="numbersText">Or Paste Numbers</label>
+              <button id="previewImportBtn" class="btn-link" type="button">Check numbers</button>
+            </div>
+            <textarea
+              id="numbersText"
+              name="numbersText"
+              rows="4"
+              placeholder="9876543210,John&#10;+14155550199,Sarah&#10;or CSV with headers: phone,name,offer"
+            ></textarea>
+            <div id="importStats" class="import-stats" hidden></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="templateInput">Message Template</label>
+              <div class="chip-row">
+                <button type="button" class="chip" data-var="{{name}}">+ {{name}}</button>
+                <button type="button" class="chip" data-var="{{phone}}">+ {{phone}}</button>
+              </div>
+            </div>
+            <textarea
+              id="templateInput"
+              name="template"
+              rows="4"
+              placeholder="Hi {{name}}, check out our new offer!"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="photoInput">Photo Attachment (optional)</label>
+            <div class="file-upload-row">
+              <input id="photoInput" name="photo" type="file" accept="image/*" />
+              <button id="clearPhotoBtn" class="btn btn-secondary btn-sm" type="button" hidden>Remove</button>
+            </div>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-label">Live Message Preview</div>
+            <div class="wa-bubble">
+              <img id="previewPhoto" class="wa-bubble-img" alt="Selected template photo" hidden />
+              <div id="previewCaption" class="wa-bubble-text muted">Type a template or attach a photo to preview...</div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="minDelaySec">Min Delay (sec)</label>
+              <input id="minDelaySec" name="minDelaySec" type="number" min="1" value="5" />
+            </div>
+            <div class="field">
+              <label for="maxDelaySec">Max Delay (sec)</label>
+              <input id="maxDelaySec" name="maxDelaySec" type="number" min="1" value="10" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="createBtn" class="btn btn-secondary" type="submit">Save Draft</button>
+            <button id="createAndStartBtn" class="btn btn-primary" type="button">Create &amp; Start Sending</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Campaigns & Tracking -->
+      <section class="card panel-tracking">
+        <div class="panel-header">
+          <h2>Campaigns &amp; Message Tracking</h2>
+          <div class="campaign-select-wrap">
+            <select id="campaignSelect" aria-label="Select campaign"></select>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <p>No campaigns yet. Import numbers on the left to create your first bulk campaign.</p>
+        </div>
+
+        <div id="campaignDetail" hidden>
+          <div class="campaign-toolbar">
+            <div class="campaign-meta">
+              <h3 id="detailTitle">Campaign</h3>
+              <span id="detailStatusBadge" class="badge">draft</span>
+              <span id="detailDelay" class="muted"></span>
+            </div>
+
+            <div class="campaign-actions">
+              <button id="startBtn" class="btn btn-primary btn-sm" type="button">Start</button>
+              <button id="pauseBtn" class="btn btn-secondary btn-sm" type="button">Pause</button>
+              <button id="stopBtn" class="btn btn-danger-outline btn-sm" type="button">Stop</button>
+              <a id="exportBtn" class="btn btn-secondary btn-sm" href="#">Export CSV</a>
+              <button id="deleteBtn" class="btn btn-danger-outline btn-sm" type="button">Delete</button>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <span id="progressText" class="muted">0 / 0 processed</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Total</span>
+              <strong id="statTotal" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Pending</span>
+              <strong id="statPending" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Sent</span>
+              <strong id="statSent" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Delivered</span>
+              <strong id="statDelivered" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card stat-read">
+              <span class="stat-label">Read</span>
+              <strong id="statRead" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card stat-failed">
+              <span class="stat-label">Failed</span>
+              <strong id="statFailed" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div id="detailTemplateBox" class="detail-template-box">
+            <img id="detailPhoto" class="detail-photo" alt="Campaign photo" hidden />
+            <div>
+              <div class="muted small-label">Template</div>
+              <div id="detailTemplateText" class="detail-template-text"></div>
+            </div>
+          </div>
+
+          <div class="table-controls">
+            <input id="searchInput" type="search" placeholder="Search phone or name..." />
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="sending">Sending</option>
+              <option value="sent">Sent</option>
+              <option value="delivered">Delivered</option>
+              <option value="read">Read</option>
+              <option value="failed">Failed</option>
+              <option value="skipped">Skipped</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table class="tracking-table">
+              <thead>
+                <tr>
+                  <th>Phone</th>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Sent</th>
+                  <th>Delivered</th>
+                  <th>Read</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="trackingBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
