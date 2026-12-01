@@ -114,10 +114,20 @@ window.WAManager = (() => {
     return `<tr><td><div class="campaign-cell"><span class="campaign-cell-icon${iconTone}">${iconUse('i-campaign')}</span><div><strong>${escapeHtml(c.name)}</strong><span>${escapeHtml((c.template || 'Photo campaign').slice(0, 48))}</span></div></div></td>${middleCells}<td class="actions-col"><a class="table-action" href="${detailsHref}"><span>View details</span>${iconUse('i-arrow-right')}</a></td></tr>`;
   }
 
+  function openMobileNav() {
+    document.body.classList.add('mobile-nav-open');
+    const scrim = $('sidebarScrim');
+    const mobileMenuBtn = $('mobileMenuBtn');
+    if (scrim) scrim.hidden = false;
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'true');
+  }
+
   function closeMobileNav() {
     document.body.classList.remove('mobile-nav-open');
     const scrim = $('sidebarScrim');
+    const mobileMenuBtn = $('mobileMenuBtn');
     if (scrim) scrim.hidden = true;
+    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
   }
 
   function renderStatus(snapshot, onStatusHook) {
@@ -134,8 +144,11 @@ window.WAManager = (() => {
     const connectionPill = $('connectionPill');
     const connectionText = $('connectionText');
     if (connectionPill && connectionText) {
+      const labelText = labels[snapshot.status] || snapshot.status;
       connectionPill.className = `connection-pill status-${snapshot.status}`;
-      connectionText.textContent = labels[snapshot.status] || snapshot.status;
+      connectionText.textContent = labelText;
+      connectionPill.title = `WhatsApp status: ${labelText}`;
+      connectionPill.setAttribute('aria-label', `WhatsApp status: ${labelText}`);
     }
 
     const accountBlock = $('accountBlock');
@@ -191,13 +204,43 @@ window.WAManager = (() => {
     }
 
     const mobileMenuBtn = $('mobileMenuBtn');
+    const sidebar = $('sidebar');
     const sidebarScrim = $('sidebarScrim');
     if (mobileMenuBtn && sidebarScrim) {
-      mobileMenuBtn.addEventListener('click', () => {
-        document.body.classList.add('mobile-nav-open');
-        sidebarScrim.hidden = false;
-      });
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      mobileMenuBtn.addEventListener('click', openMobileNav);
       sidebarScrim.addEventListener('click', closeMobileNav);
+    }
+
+    if (sidebar) {
+      const brand = sidebar.querySelector('.brand');
+      if (brand && !$('sidebarClose')) {
+        const closeBtn = document.createElement('button');
+        closeBtn.id = 'sidebarClose';
+        closeBtn.className = 'icon-btn sidebar-close';
+        closeBtn.type = 'button';
+        closeBtn.setAttribute('aria-label', 'Close navigation');
+        closeBtn.title = 'Close navigation';
+        closeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+        closeBtn.addEventListener('click', () => {
+          closeMobileNav();
+          if (mobileMenuBtn) mobileMenuBtn.focus();
+        });
+        brand.appendChild(closeBtn);
+      }
+
+      sidebar.querySelectorAll('.nav-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          if (window.innerWidth <= 780) closeMobileNav();
+        });
+      });
+
+      const mobileQuery = window.matchMedia('(max-width: 780px)');
+      const handleViewportChange = (e) => {
+        if (!e.matches) closeMobileNav();
+      };
+      if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', handleViewportChange);
+      else if (mobileQuery.addListener) mobileQuery.addListener(handleViewportChange);
     }
 
     const restartBtn = $('restartBtn');
