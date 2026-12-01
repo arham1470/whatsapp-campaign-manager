@@ -266,10 +266,13 @@
                   Select a student conversation on the left to view messages, pause/resume AI, or send a manual reply.
                 </div>
                 <div id="inboxThreadWrap" hidden>
-                  <div class="library-item-head">
-                    <div>
-                      <h3 id="threadTitle" style="margin:0 0 4px;">Student</h3>
-                      <div id="threadMeta" class="library-tags"></div>
+                  <div class="ai-thread-header">
+                    <div class="ai-thread-identity">
+                      <span id="threadAvatar" class="ai-chat-avatar" aria-hidden="true">ST</span>
+                      <div>
+                        <h3 id="threadTitle" style="margin:0 0 4px;">Student</h3>
+                        <div id="threadMeta" class="library-tags"></div>
+                      </div>
                     </div>
                     <div class="library-item-actions">
                       <button id="resolveChatBtn" class="btn btn-primary btn-sm" type="button" hidden>Mark Handled</button>
@@ -277,11 +280,14 @@
                       <button id="deleteChatBtn" class="icon-btn danger-icon" type="button" title="Delete conversation"><svg><use href="#i-trash"/></svg></button>
                     </div>
                   </div>
-                  <p id="threadAlertNote" class="subtle" style="margin:8px 0 0;color:#b45309;" hidden></p>
+                  <p id="threadAlertNote" class="ai-thread-alert" hidden></p>
                   <div id="threadMessages" class="ai-chat-messages"></div>
                   <form id="manualReplyForm" class="ai-reply-bar">
-                    <textarea id="manualReplyInput" rows="2" placeholder="Send a manual human reply via WhatsApp (auto-pauses AI for this student)..."></textarea>
-                    <button id="manualReplyBtn" class="btn btn-primary btn-sm" type="submit">Send reply</button>
+                    <textarea id="manualReplyInput" rows="1" placeholder="Write a manual WhatsApp reply (Enter to send, Shift+Enter for new line)..."></textarea>
+                    <button id="manualReplyBtn" class="btn btn-primary btn-sm ai-send-btn" type="submit">
+                      <svg aria-hidden="true"><use href="#i-send"/></svg>
+                      <span>Send</span>
+                    </button>
                   </form>
                 </div>
               </article>
@@ -303,8 +309,11 @@
               </div>
               <div id="simDebugMeta" class="subtle" style="margin-bottom:10px;"></div>
               <form id="simForm" class="ai-reply-bar">
-                <textarea id="simInput" rows="2" placeholder="Type a simulated student WhatsApp message..."></textarea>
-                <button id="simSendBtn" class="btn btn-primary btn-sm" type="submit">Test reply</button>
+                <textarea id="simInput" rows="1" placeholder="Type a simulated student WhatsApp message (Enter to send)..."></textarea>
+                <button id="simSendBtn" class="btn btn-primary btn-sm ai-send-btn" type="submit">
+                  <svg aria-hidden="true"><use href="#i-send"/></svg>
+                  <span>Test reply</span>
+                </button>
               </form>
             </article>
           </div>

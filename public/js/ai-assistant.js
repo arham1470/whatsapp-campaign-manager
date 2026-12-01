@@ -436,6 +436,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     alertBadge: $('inboxAlertBadge'),
     emptyState: $('inboxEmptyState'),
     threadWrap: $('inboxThreadWrap'),
+    threadAvatar: $('threadAvatar'),
     threadTitle: $('threadTitle'),
     threadMeta: $('threadMeta'),
     threadAlertNote: $('threadAlertNote'),
@@ -447,6 +448,43 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     manualReplyInput: $('manualReplyInput'),
     manualReplyBtn: $('manualReplyBtn'),
   };
+
+  /** Format WhatsApp *bold* and _italic_ safely after escaping HTML. */
+  function formatWhatsAppText(text) {
+    return escapeHtml(text)
+      .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')
+      .replace(/(^|[\s(])_([^_\n]+)_/g, '$1<em>$2</em>');
+  }
+
+  function getInitials(name, phone) {
+    const clean = String(name || '').trim();
+    if (clean) {
+      const parts = clean.split(/\s+/).filter(Boolean);
+      const chars = parts.length >= 2 ? parts[0][0] + parts[1][0] : clean.slice(0, 2);
+      const upper = chars.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (upper) return upper;
+    }
+    const digits = String(phone || '').replace(/\D/g, '');
+    return digits ? digits.slice(-2) : 'ST';
+  }
+
+  function renderBubbleHtml({ role, source, text, timestamp, customSender }) {
+    const cls = role === 'user' ? 'is-user' : source === 'manual' ? 'is-manual' : 'is-assistant';
+    const who =
+      customSender ||
+      (role === 'user' ? 'Student' : source === 'manual' ? 'Staff (Manual)' : 'AI Ambassador');
+    const timeText = timestamp ? formatTime(timestamp) : '';
+    const checkHtml = role !== 'user' ? '<span class="ai-bubble-checks" aria-hidden="true">✓✓</span>' : '';
+    return `
+      <div class="ai-bubble ${cls}">
+        <div class="ai-bubble-body">${formatWhatsAppText(text)}</div>
+        <div class="ai-bubble-meta">
+          <span class="ai-bubble-sender">${escapeHtml(who)}</span>
+          <span class="ai-bubble-time">${escapeHtml(timeText)}${checkHtml}</span>
+        </div>
+      </div>
+    `;
+  }
 
   function renderInboxList() {
     const alertCount = state.conversations.filter((c) => c.needsHuman).length;
@@ -493,6 +531,9 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     inboxEls.threadWrap.hidden = false;
 
     const paused = isConversationPaused(convo);
+    if (inboxEls.threadAvatar) {
+      inboxEls.threadAvatar.textContent = getInitials(convo.name, convo.phone);
+    }
     inboxEls.threadTitle.textContent = convo.name ? `${convo.name} (+${convo.phone})` : `+${convo.phone}`;
     inboxEls.threadMeta.innerHTML = [
       badge(convo.leadStage || 'new'),
@@ -515,16 +556,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     inboxEls.togglePauseBtn.textContent = paused ? 'Resume AI' : 'Pause AI';
 
     inboxEls.threadMessages.innerHTML = (convo.messages || [])
-      .map((m) => {
-        const cls = m.role === 'user' ? 'is-user' : m.source === 'manual' ? 'is-manual' : 'is-assistant';
-        const who = m.role === 'user' ? 'Student' : m.source === 'manual' ? 'Staff (Manual)' : 'AI Ambassador';
-        return `
-          <div class="ai-bubble ${cls}">
-            ${escapeHtml(m.text)}
-            <span class="ai-bubble-meta">${who} • ${formatTime(m.timestamp)}</span>
-          </div>
-        `;
-      })
+      .map((m) => renderBubbleHtml(m))
       .join('');
     inboxEls.threadMessages.scrollTop = inboxEls.threadMessages.scrollHeight;
   }
@@ -591,6 +623,13 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     });
   });
 
+  inboxEls.manualReplyInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      inboxEls.manualReplyForm.requestSubmit();
+    }
+  });
+
   inboxEls.manualReplyForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!state.selectedChatId) return;
@@ -644,16 +683,24 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       return;
     }
     simEls.messages.innerHTML = state.simHistory
-      .map(
-        (m) => `
-        <div class="ai-bubble ${m.role === 'user' ? 'is-user' : 'is-assistant'}">
-          ${escapeHtml(m.text)}
-          <span class="ai-bubble-meta">${m.role === 'user' ? 'Simulated Student' : 'AI Ambassador'}</span>
-        </div>`
+      .map((m) =>
+        renderBubbleHtml({
+          role: m.role,
+          source: m.role === 'user' ? 'whatsapp' : 'ai',
+          text: m.text,
+          customSender: m.role === 'user' ? 'Simulated Student' : 'AI Ambassador',
+        })
       )
       .join('');
     simEls.messages.scrollTop = simEls.messages.scrollHeight;
   }
+
+  simEls.input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      simEls.form.requestSubmit();
+    }
+  });
 
   simEls.resetBtn.addEventListener('click', () => {
     state.simHistory = [];
