@@ -410,6 +410,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
 
     if (action === 'open') {
       state.selectedChatId = chatId;
+      if (inboxEls.shell) inboxEls.shell.dataset.mobileView = 'thread';
       renderInboxList();
       renderSelectedThread();
       switchTab('inbox');
@@ -440,6 +441,9 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
 
   // --- Live Inbox Tab ---
   const inboxEls = {
+    shell: $('aiChatShell'),
+    backBtn: $('inboxBackBtn'),
+    searchInput: $('inboxSearchInput'),
     list: $('inboxList'),
     alertBadge: $('inboxAlertBadge'),
     emptyState: $('inboxEmptyState'),
@@ -499,28 +503,45 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     inboxEls.alertBadge.textContent = alertCount ? `${alertCount} need staff` : String(state.conversations.length);
     inboxEls.alertBadge.classList.toggle('is-alert', alertCount > 0);
 
-    if (!state.conversations.length) {
-      inboxEls.list.innerHTML = '<div class="library-empty">No incoming WhatsApp inquiries tracked yet.</div>';
+    const query = (inboxEls.searchInput?.value || '').trim().toLowerCase();
+    const list = sortConversationsByPriority(state.conversations).filter((c) => {
+      if (!query) return true;
+      const lastMsg = c.messages?.[c.messages.length - 1];
+      return [c.name, c.phone, c.interestedCourse, lastMsg?.text]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(query);
+    });
+
+    if (!list.length) {
+      inboxEls.list.innerHTML = state.conversations.length
+        ? '<div class="library-empty">No inquiries match your search.</div>'
+        : '<div class="library-empty">No incoming WhatsApp inquiries tracked yet.</div>';
       return;
     }
 
-    inboxEls.list.innerHTML = sortConversationsByPriority(state.conversations)
+    inboxEls.list.innerHTML = list
       .map((c) => {
         const lastMsg = c.messages?.[c.messages.length - 1];
         const preview = lastMsg ? lastMsg.text : 'No messages';
         const selected = state.selectedChatId === c.chatId ? 'is-selected' : '';
         const paused = isConversationPaused(c);
+        const initials = getInitials(c.name, c.phone);
         return `
           <button class="ai-chat-row ${selected}" type="button" data-chat-id="${escapeHtml(c.chatId)}">
-            <div class="ai-chat-row-top">
-              <strong>${escapeHtml(c.name || c.phone || c.chatId)}</strong>
-              ${c.needsHuman ? badge('needs_human') : badge(c.leadStage || 'new')}
-            </div>
-            <div class="ai-chat-row-preview">${escapeHtml(preview)}</div>
-            <div class="subtle" style="font-size:0.72rem;display:flex;justify-content:space-between;">
-              <span>+${escapeHtml(c.phone || '')}</span>
-              <span>${paused ? 'AI Paused' : formatTime(c.lastMessageAt)}</span>
-            </div>
+            <span class="ai-chat-row-avatar${c.needsHuman ? ' is-alert' : ''}" aria-hidden="true">${escapeHtml(initials)}</span>
+            <span class="ai-chat-row-main">
+              <span class="ai-chat-row-top">
+                <strong>${escapeHtml(c.name || c.phone || c.chatId)}</strong>
+                ${c.needsHuman ? badge('needs_human') : badge(c.leadStage || 'new')}
+              </span>
+              <span class="ai-chat-row-preview">${escapeHtml(preview)}</span>
+              <span class="ai-chat-row-sub">
+                <span>+${escapeHtml(c.phone || '')}</span>
+                <span>${paused ? 'AI Paused' : formatTime(c.lastMessageAt)}</span>
+              </span>
+            </span>
           </button>
         `;
       })
@@ -577,10 +598,21 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     renderSelectedThread();
   }
 
+  if (inboxEls.searchInput) {
+    inboxEls.searchInput.addEventListener('input', renderInboxList);
+  }
+
+  if (inboxEls.backBtn) {
+    inboxEls.backBtn.addEventListener('click', () => {
+      if (inboxEls.shell) inboxEls.shell.dataset.mobileView = 'list';
+    });
+  }
+
   inboxEls.list.addEventListener('click', (e) => {
     const row = e.target.closest('button[data-chat-id]');
     if (!row) return;
     state.selectedChatId = row.dataset.chatId;
+    if (inboxEls.shell) inboxEls.shell.dataset.mobileView = 'thread';
     renderInboxList();
     renderSelectedThread();
   });
@@ -625,10 +657,21 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       onConfirm: async () => {
         await apiJson(`/api/ai/conversations/${encodeURIComponent(convo.chatId)}`, { method: 'DELETE' });
         state.selectedChatId = null;
+        if (inboxEls.shell) inboxEls.shell.dataset.mobileView = 'list';
         await loadConversations();
         showToast('Conversation deleted.');
       },
     });
+  });
+
+  function autoResizeComposer(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 110)}px`;
+  }
+
+  inboxEls.manualReplyInput.addEventListener('input', () => {
+    autoResizeComposer(inboxEls.manualReplyInput);
   });
 
   inboxEls.manualReplyInput.addEventListener('keydown', (e) => {
@@ -651,6 +694,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
         body: JSON.stringify({ text }),
       });
       inboxEls.manualReplyInput.value = '';
+      autoResizeComposer(inboxEls.manualReplyInput);
       upsertLocalConvo(res.conversation);
       showToast('Manual WhatsApp reply sent (AI paused for this chat).');
     } catch (err) {
@@ -882,6 +926,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       const tabParam = params.get('tab');
       if (chatParam) {
         state.selectedChatId = chatParam;
+        if (inboxEls.shell) inboxEls.shell.dataset.mobileView = 'thread';
         renderInboxList();
         renderSelectedThread();
         switchTab(tabParam || 'inbox');

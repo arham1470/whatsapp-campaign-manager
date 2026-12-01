@@ -250,13 +250,17 @@
 
           <!-- TAB 2: LIVE AI INBOX -->
           <div id="tab-inbox" class="ai-tab-panel" hidden>
-            <div class="ai-chat-shell">
+            <div id="aiChatShell" class="ai-chat-shell" data-mobile-view="list">
               <article class="card ai-chat-list-card">
                 <div class="card-heading">
                   <div>
                     <h3>Student inquiries</h3>
                     <p>Auto-pauses when you reply manually from phone or here</p>
                   </div>
+                </div>
+                <div class="search-box ai-inbox-search">
+                  <svg><use href="#i-search"/></svg>
+                  <input id="inboxSearchInput" type="search" placeholder="Filter inquiries..." />
                 </div>
                 <div id="inboxList" class="ai-chat-list"></div>
               </article>
@@ -268,8 +272,11 @@
                 <div id="inboxThreadWrap" hidden>
                   <div class="ai-thread-header">
                     <div class="ai-thread-identity">
+                      <button id="inboxBackBtn" class="icon-btn ai-mobile-back" type="button" title="Back to inquiries" aria-label="Back to inquiries">
+                        <svg><use href="#i-chevron"/></svg>
+                      </button>
                       <span id="threadAvatar" class="ai-chat-avatar" aria-hidden="true">ST</span>
-                      <div>
+                      <div class="ai-thread-title-wrap">
                         <h3 id="threadTitle" style="margin:0 0 4px;">Student</h3>
                         <div id="threadMeta" class="library-tags"></div>
                       </div>
@@ -283,8 +290,8 @@
                   <p id="threadAlertNote" class="ai-thread-alert" hidden></p>
                   <div id="threadMessages" class="ai-chat-messages"></div>
                   <form id="manualReplyForm" class="ai-reply-bar">
-                    <textarea id="manualReplyInput" rows="1" placeholder="Write a manual WhatsApp reply (Enter to send, Shift+Enter for new line)..."></textarea>
-                    <button id="manualReplyBtn" class="btn btn-primary btn-sm ai-send-btn" type="submit">
+                    <textarea id="manualReplyInput" rows="1" placeholder="Type a reply..."></textarea>
+                    <button id="manualReplyBtn" class="btn btn-primary btn-sm ai-send-btn" type="submit" aria-label="Send reply">
                       <svg aria-hidden="true"><use href="#i-send"/></svg>
                       <span>Send</span>
                     </button>
