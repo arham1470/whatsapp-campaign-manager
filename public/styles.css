@@ -3824,6 +3824,23 @@ select {
     padding: 0;
   }
 
+  .hero-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .hero-right {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .hero-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
   .hero-bg-mark {
     right: 90px;
     opacity: 0.1;
@@ -3914,11 +3931,21 @@ select {
   }
 
   .hero-right {
-    align-items: flex-start;
+    width: 100%;
+    align-items: stretch;
   }
 
   .hero-actions {
+    width: 100%;
+    display: flex;
     flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hero-actions .btn {
+    flex: 1 1 160px;
+    min-width: 0;
+    justify-content: center;
   }
 
   .hero-bg-mark {
@@ -4004,13 +4031,9 @@ select {
     padding-inline: 12px;
   }
 
-  .hero-row,
-  .section-intro {
-    align-items: flex-start;
-  }
-
   .section-intro {
     flex-direction: column;
+    align-items: flex-start;
   }
 
   .section-intro .btn {
@@ -4018,6 +4041,7 @@ select {
   }
 
   .hero-row {
+    align-items: stretch;
     padding: 20px 16px;
     gap: 16px;
     border-radius: 18px;
@@ -4027,17 +4051,24 @@ select {
     font-size: 1.36rem;
   }
 
+  .hero-right {
+    width: 100%;
+    align-items: stretch;
+  }
+
   .hero-actions {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .hero-actions .btn {
     width: 100%;
+    min-width: 0;
     justify-content: center;
     padding-inline: 12px;
+    font-size: 0.82rem;
   }
 
   .hero-bg-mark {
@@ -4285,6 +4316,15 @@ select {
 }
 
 @media (max-width: 420px) {
+  .hero-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .hero-actions .btn-primary {
+    order: -1;
+  }
+
   .dashboard-kpis {
     grid-template-columns: 1fr;
   }
