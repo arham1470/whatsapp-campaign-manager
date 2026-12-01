@@ -3128,6 +3128,42 @@ select {
   font-size: 0.82rem;
 }
 
+.selected-list-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 10px 13px;
+  border: 1px solid var(--primary-ring);
+  border-radius: 12px;
+  background: var(--primary-soft);
+}
+
+.selected-list-banner[hidden] {
+  display: none;
+}
+
+.selected-list-banner div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.selected-list-banner strong {
+  font-size: 0.82rem;
+  color: var(--primary-deep);
+}
+
+.selected-list-banner span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.selected-list-banner .danger-text {
+  margin-top: 0;
+}
+
 /* ================================
    Saved Library (Templates & Lists)
    ================================ */

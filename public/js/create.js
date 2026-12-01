@@ -1,6 +1,7 @@
 (() => {
   const {
     $,
+    escapeHtml,
     number,
     formatBytes,
     apiJson,
@@ -12,6 +13,16 @@
   const els = {
     campaignForm: $('campaignForm'),
     campaignName: $('campaignName'),
+    savedContactListSelect: $('savedContactListSelect'),
+    saveContactListBtn: $('saveContactListBtn'),
+    saveContactListRow: $('saveContactListRow'),
+    newContactListName: $('newContactListName'),
+    confirmSaveContactListBtn: $('confirmSaveContactListBtn'),
+    cancelSaveContactListBtn: $('cancelSaveContactListBtn'),
+    selectedListBanner: $('selectedListBanner'),
+    selectedListName: $('selectedListName'),
+    selectedListMeta: $('selectedListMeta'),
+    clearSelectedListBtn: $('clearSelectedListBtn'),
     contactsFile: $('contactsFile'),
     contactDropzone: $('contactDropzone'),
     contactsFileName: $('contactsFileName'),
@@ -52,6 +63,8 @@
   let sampleRecipient = { name: 'John', phone: '919876543210', variables: {} };
   let connectedNumber = '';
   let savedTemplates = [];
+  let savedContactLists = [];
+  let selectedContactListId = '';
 
   function renderTemplatePreview() {
     const raw = els.templateInput.value;
@@ -124,6 +137,7 @@
 
   async function previewImport() {
     const formData = new FormData();
+    if (selectedContactListId) formData.append('contactListId', selectedContactListId);
     if (els.contactsFile.files[0]) formData.append('contactsFile', els.contactsFile.files[0]);
     formData.append('numbersText', els.numbersText.value);
     formData.append('defaultCountryCode', els.defaultCountryCode.value);
@@ -157,6 +171,7 @@
     ['name', 'template', 'defaultCountryCode', 'numbersText', 'minDelaySec', 'maxDelaySec'].forEach((field) => {
       formData.append(field, els.campaignForm.elements[field].value);
     });
+    if (selectedContactListId) formData.append('contactListId', selectedContactListId);
     if (els.contactsFile.files[0]) formData.append('contactsFile', els.contactsFile.files[0]);
     if (els.photoInput.files[0]) formData.append('photo', els.photoInput.files[0]);
     return formData;
@@ -245,7 +260,7 @@
   function renderSavedTemplatesSelect(selectedId = '') {
     if (!els.savedTemplateSelect) return;
     const options = savedTemplates
-      .map((t) => `<option value="${t.id.replace(/"/g, '&quot;')}">${t.name.replace(/[<>&]/g, (ch) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[ch]))}</option>`)
+      .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.name)}</option>`)
       .join('');
     els.savedTemplateSelect.innerHTML = `<option value="">Load a saved template…</option>${options}`;
     if (selectedId) els.savedTemplateSelect.value = selectedId;
@@ -302,6 +317,98 @@
       showToast(err.message, 'error');
     } finally {
       els.confirmSaveTemplateBtn.disabled = false;
+    }
+  }
+
+  function renderSavedContactListsSelect(selectedId = '') {
+    if (!els.savedContactListSelect) return;
+    const options = savedContactLists
+      .map((list) => `<option value="${escapeHtml(list.id)}">${escapeHtml(list.name)} (${number(list.count)})</option>`)
+      .join('');
+    els.savedContactListSelect.innerHTML = `<option value="">Choose a saved contact list…</option>${options}`;
+    if (selectedId) els.savedContactListSelect.value = selectedId;
+  }
+
+  function applySavedContactList(id, { announce = true } = {}) {
+    const list = savedContactLists.find((item) => item.id === id);
+    if (!list) {
+      selectedContactListId = '';
+      if (els.selectedListBanner) els.selectedListBanner.hidden = true;
+      return;
+    }
+    selectedContactListId = list.id;
+    if (els.savedContactListSelect) els.savedContactListSelect.value = list.id;
+    if (!els.defaultCountryCode.value.trim() && list.defaultCountryCode) {
+      els.defaultCountryCode.value = list.defaultCountryCode;
+    }
+    if (els.selectedListBanner) {
+      els.selectedListName.textContent = `Using list: ${list.name}`;
+      els.selectedListMeta.textContent = `${number(list.count)} contact${list.count === 1 ? '' : 's'}${(list.fields || []).length ? ` · fields: ${list.fields.join(', ')}` : ''}`;
+      els.selectedListBanner.hidden = false;
+    }
+    if (announce) {
+      showToast(`Selected contact list “${list.name}”.`);
+    }
+    previewImport();
+  }
+
+  function clearSelectedContactList() {
+    selectedContactListId = '';
+    if (els.savedContactListSelect) els.savedContactListSelect.value = '';
+    if (els.selectedListBanner) els.selectedListBanner.hidden = true;
+    if (els.contactsFile.files[0] || els.numbersText.value.trim()) {
+      previewImport();
+    } else if (els.importStats) {
+      els.importStats.hidden = true;
+    }
+  }
+
+  async function loadSavedContactLists(preselectId = '') {
+    try {
+      const data = await apiJson('/api/contact-lists');
+      savedContactLists = data.contactLists || [];
+      renderSavedContactListsSelect(preselectId);
+      if (preselectId) {
+        applySavedContactList(preselectId, { announce: true });
+      }
+    } catch {
+      // Non-fatal if library fails to load
+    }
+  }
+
+  async function saveCurrentAsContactList() {
+    if (!els.contactsFile.files[0] && !els.numbersText.value.trim()) {
+      showToast('Upload a file or paste numbers before saving a contact list.', 'error');
+      els.numbersText.focus();
+      return;
+    }
+    const name = els.newContactListName.value.trim();
+    if (!name) {
+      showToast('Enter a name for the contact list.', 'error');
+      els.newContactListName.focus();
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('defaultCountryCode', els.defaultCountryCode.value.trim());
+    formData.append('numbersText', els.numbersText.value);
+    if (els.contactsFile.files[0]) {
+      formData.append('contactsFile', els.contactsFile.files[0]);
+    }
+
+    els.confirmSaveContactListBtn.disabled = true;
+    try {
+      const data = await apiJson('/api/contact-lists', { method: 'POST', body: formData });
+      savedContactLists.unshift(data.contactList);
+      renderSavedContactListsSelect(data.contactList.id);
+      els.newContactListName.value = '';
+      els.saveContactListRow.hidden = true;
+      showToast(`Saved contact list “${data.contactList.name}” (${data.importSummary.valid} valid).`);
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      els.confirmSaveContactListBtn.disabled = false;
     }
   }
 
@@ -381,6 +488,35 @@
   });
 
   els.previewImportBtn.addEventListener('click', previewImport);
+  els.savedContactListSelect?.addEventListener('change', () => {
+    const id = els.savedContactListSelect.value;
+    if (id) applySavedContactList(id);
+    else clearSelectedContactList();
+  });
+  els.clearSelectedListBtn?.addEventListener('click', clearSelectedContactList);
+  els.saveContactListBtn?.addEventListener('click', () => {
+    if (!els.contactsFile.files[0] && !els.numbersText.value.trim()) {
+      showToast('Upload a file or paste numbers first before saving a list.', 'error');
+      els.numbersText.focus();
+      return;
+    }
+    els.saveContactListRow.hidden = false;
+    if (!els.newContactListName.value && els.campaignName.value.trim()) {
+      els.newContactListName.value = `${els.campaignName.value.trim()} contacts`;
+    }
+    els.newContactListName.focus();
+  });
+  els.cancelSaveContactListBtn?.addEventListener('click', () => {
+    els.saveContactListRow.hidden = true;
+    els.newContactListName.value = '';
+  });
+  els.confirmSaveContactListBtn?.addEventListener('click', saveCurrentAsContactList);
+  els.newContactListName?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveCurrentAsContactList();
+    }
+  });
   els.useMyNumberBtn?.addEventListener('click', () => {
     if (!connectedNumber) return;
     els.testPhoneInput.value = `+${connectedNumber}`;
@@ -400,7 +536,8 @@
   els.createAndStartBtn.addEventListener('click', () => handleCreateCampaign(true));
 
   renderTemplatePreview();
-  const initialTemplateId = new URLSearchParams(window.location.search).get('template') || '';
-  loadSavedTemplates(initialTemplateId);
+  const urlParams = new URLSearchParams(window.location.search);
+  loadSavedTemplates(urlParams.get('template') || '');
+  loadSavedContactLists(urlParams.get('list') || '');
   initShared({ onStatus: updateTestSendStatus });
 })();

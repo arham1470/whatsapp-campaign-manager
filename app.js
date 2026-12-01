@@ -16,6 +16,12 @@ const {
   createTemplate,
   updateTemplate,
   deleteTemplate,
+  listContactLists,
+  getContactList,
+  createContactList,
+  updateContactList,
+  deleteContactList,
+  contactListToCsv,
 } = require('./lib/libraryStore');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -46,6 +52,7 @@ const PAGE_ROUTES = {
   '/history': 'history.html',
   '/monitor': 'monitor.html',
   '/templates': 'templates.html',
+  '/contacts': 'contacts.html',
 };
 
 Object.entries(PAGE_ROUTES).forEach(([routePath, fileName]) => {
@@ -145,16 +152,65 @@ app.post('/api/whatsapp/test-message', upload.single('photo'), async (req, res) 
   }
 });
 
+/** Build merged recipient import input from an optional saved list, uploaded file, and pasted text. */
+function collectRecipientsFromRequest({ contactListId = '', file = null, numbersText = '', defaultCountryCode = '' }) {
+  let listCsvText = '';
+  let effectiveCc = String(defaultCountryCode || '').trim();
+
+  if (contactListId) {
+    const savedList = getContactList(String(contactListId).trim());
+    if (!savedList) {
+      throw new Error('Selected contact list was not found.');
+    }
+    listCsvText = contactListToCsv(savedList);
+    if (!effectiveCc && savedList.defaultCountryCode) {
+      effectiveCc = savedList.defaultCountryCode;
+    }
+  }
+
+  const fileText = file ? file.buffer.toString('utf8') : '';
+  const manualText = [fileText, numbersText || ''].filter(Boolean).join('\n');
+
+  if (!listCsvText) {
+    return parseRecipientsInput({ rawText: manualText, defaultCountryCode: effectiveCc });
+  }
+
+  const listParsed = parseRecipientsInput({ rawText: listCsvText, defaultCountryCode: effectiveCc });
+  if (!manualText.trim()) {
+    return listParsed;
+  }
+
+  const manualParsed = parseRecipientsInput({ rawText: manualText, defaultCountryCode: effectiveCc });
+  const seen = new Set(listParsed.recipients.map((r) => r.phone));
+  let duplicateCount = listParsed.duplicateCount + manualParsed.duplicateCount;
+  const merged = [...listParsed.recipients];
+
+  for (const r of manualParsed.recipients) {
+    if (seen.has(r.phone)) {
+      duplicateCount += 1;
+    } else {
+      seen.add(r.phone);
+      merged.push(r);
+    }
+  }
+
+  return {
+    recipients: merged,
+    invalidCount: listParsed.invalidCount + manualParsed.invalidCount,
+    duplicateCount,
+  };
+}
+
 // --- Import preview route ---
 app.post(
   '/api/import-preview',
   upload.single('contactsFile'),
   (req, res) => {
     try {
-      const fileText = req.file ? req.file.buffer.toString('utf8') : '';
-      const rawText = [fileText, req.body.numbersText || ''].filter(Boolean).join('\n');
-      const result = parseRecipientsInput({
-        rawText,
+      const result = collectRecipientsFromRequest({
+        contactListId: req.body.contactListId || '',
+        file: req.file || null,
+        numbersText: req.body.numbersText || '',
         defaultCountryCode: req.body.defaultCountryCode || '',
       });
       res.json({
@@ -206,9 +262,12 @@ app.post(
         return res.status(400).json({ error: 'Provide a message template or a photo.' });
       }
 
-      const fileText = contactsFile ? contactsFile.buffer.toString('utf8') : '';
-      const rawText = [fileText, req.body.numbersText || ''].filter(Boolean).join('\n');
-      const parsed = parseRecipientsInput({ rawText, defaultCountryCode });
+      const parsed = collectRecipientsFromRequest({
+        contactListId: req.body.contactListId || '',
+        file: contactsFile,
+        numbersText: req.body.numbersText || '',
+        defaultCountryCode,
+      });
 
       if (parsed.recipients.length === 0) {
         return res.status(400).json({
@@ -351,6 +410,72 @@ app.delete('/api/templates/:id', (req, res) => {
   const deleted = deleteTemplate(req.params.id);
   if (!deleted) {
     return res.status(404).json({ error: 'Template not found.' });
+  }
+  res.json({ ok: true });
+});
+
+// --- Saved contact lists routes ---
+app.get('/api/contact-lists', (_req, res) => {
+  res.json({ contactLists: listContactLists() });
+});
+
+app.get('/api/contact-lists/:id', (req, res) => {
+  const contactList = getContactList(req.params.id);
+  if (!contactList) {
+    return res.status(404).json({ error: 'Contact list not found.' });
+  }
+  res.json({ contactList });
+});
+
+app.get('/api/contact-lists/:id/export', (req, res) => {
+  const contactList = getContactList(req.params.id);
+  if (!contactList) {
+    return res.status(404).json({ error: 'Contact list not found.' });
+  }
+  const csv = contactListToCsv(contactList);
+  const safeName = contactList.name.replace(/[^a-zA-Z0-9_-]+/g, '_');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${safeName}-contacts.csv"`);
+  res.send(csv);
+});
+
+app.post('/api/contact-lists', upload.single('contactsFile'), (req, res) => {
+  try {
+    const fileText = req.file ? req.file.buffer.toString('utf8') : '';
+    const rawText = [fileText, req.body?.numbersText || ''].filter(Boolean).join('\n');
+    const result = createContactList({
+      name: req.body?.name,
+      rawText,
+      defaultCountryCode: req.body?.defaultCountryCode || '',
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/contact-lists/:id', upload.single('contactsFile'), (req, res) => {
+  try {
+    const fileText = req.file ? req.file.buffer.toString('utf8') : '';
+    const rawText = [fileText, req.body?.numbersText || ''].filter(Boolean).join('\n');
+    const result = updateContactList(req.params.id, {
+      name: req.body?.name,
+      rawText,
+      defaultCountryCode: req.body?.defaultCountryCode,
+    });
+    if (!result) {
+      return res.status(404).json({ error: 'Contact list not found.' });
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/contact-lists/:id', (req, res) => {
+  const deleted = deleteContactList(req.params.id);
+  if (!deleted) {
+    return res.status(404).json({ error: 'Contact list not found.' });
   }
   res.json({ ok: true });
 });
