@@ -47,6 +47,17 @@ const {
 const { generateLeadsPdfBuffer } = require('./lib/pdfReport');
 const { assertAllowedUpload } = require('./lib/uploadUtils');
 const { createRateLimiter } = require('./lib/rateLimit');
+const {
+  isAuthConfigured,
+  verifyCredentials,
+  createSessionToken,
+  getSessionFromRequest,
+  setSessionCookie,
+  clearSessionCookie,
+  requireApiAuth,
+  requirePageAuth,
+  requireSameOrigin,
+} = require('./lib/auth');
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -138,16 +149,72 @@ const testMessageLimiter = createRateLimiter({
   keyPrefix: 'api-test-msg',
   message: 'Too many test message requests. Please wait a minute.',
 });
+const loginLimiter = createRateLimiter({
+  windowMs: 15 * 60_000,
+  max: 8,
+  keyPrefix: 'api-auth-login',
+  message: 'Too many login attempts. Please wait 15 minutes and try again.',
+});
 
+app.use('/api', requireSameOrigin);
 app.use('/api', apiRateLimiter);
+app.use('/api/auth/login', loginLimiter);
 app.use('/api/ai/simulate', expensiveAiLimiter);
 app.use('/api/ai/providers/test', expensiveAiLimiter);
 app.use('/api/ai/conversations/export-pdf', pdfExportLimiter);
 app.use('/api/whatsapp/test-message', testMessageLimiter);
 
+// --- Authentication routes (public) ---
+app.get('/login', (req, res) => {
+  if (getSessionFromRequest(req)) {
+    return res.redirect('/dashboard');
+  }
+  res.sendFile(path.join(PUBLIC_DIR, 'login.html'));
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const session = getSessionFromRequest(req);
+  if (!session) {
+    return res.json({ authenticated: false });
+  }
+  res.json({ authenticated: true, username: session.u });
+});
+
+app.post('/api/auth/login', (req, res) => {
+  if (!isAuthConfigured()) {
+    return res.status(503).json({
+      error: 'Authentication is not configured on the server (set ADMIN_PASSWORD or ADMIN_PASSWORD_HASH).',
+    });
+  }
+  const username = String(req.body?.username || '');
+  const password = String(req.body?.password || '');
+  if (!verifyCredentials(username, password)) {
+    return res.status(401).json({ error: 'Invalid username or password.' });
+  }
+  const token = createSessionToken(username.trim());
+  setSessionCookie(req, res, token);
+  res.json({ ok: true, username: username.trim() });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  clearSessionCookie(req, res);
+  res.json({ ok: true });
+});
+
+// Prevent direct *.html access to protected app pages before static serving
+app.use((req, res, next) => {
+  if (req.path.endsWith('.html') && req.path !== '/index.html' && req.path !== '/login.html') {
+    return requirePageAuth(req, res, next);
+  }
+  next();
+});
+
 app.use(express.static(PUBLIC_DIR, { dotfiles: 'deny' }));
 
-app.get('/uploads/:filename', (req, res) => {
+// Require authentication for all remaining /api/* routes
+app.use('/api', requireApiAuth);
+
+app.get('/uploads/:filename', requireApiAuth, (req, res) => {
   const filename = String(req.params.filename || '');
   if (!/^[a-zA-Z0-9._-]+$/.test(filename) || filename.startsWith('.')) {
     return res.status(400).json({ error: 'Invalid filename.' });
@@ -181,9 +248,15 @@ const PAGE_ROUTES = {
 };
 
 Object.entries(PAGE_ROUTES).forEach(([routePath, fileName]) => {
-  app.get(routePath, (_req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, fileName));
-  });
+  if (routePath === '/') {
+    app.get(routePath, (_req, res) => {
+      res.sendFile(path.join(PUBLIC_DIR, fileName));
+    });
+  } else {
+    app.get(routePath, requirePageAuth, (_req, res) => {
+      res.sendFile(path.join(PUBLIC_DIR, fileName));
+    });
+  }
 });
 
 /** Save an uploaded image buffer to `uploads/` and return metadata. */

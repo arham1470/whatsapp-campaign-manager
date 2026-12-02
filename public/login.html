@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in · WAManager</title>
+  <link rel="icon" type="image/png" href="/assets/wamanager-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg, #f4f7f5);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 12px 32px rgba(15, 31, 25, 0.08);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .login-brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+    }
+    .login-brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .login-sub {
+      margin: 0 0 24px;
+      font-size: 0.9rem;
+      color: var(--text-2, #475569);
+    }
+    .login-field {
+      margin-bottom: 16px;
+    }
+    .login-field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border, #cbd5e1);
+      font: inherit;
+      box-sizing: border-box;
+    }
+    .login-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+    .login-submit {
+      width: 100%;
+      justify-content: center;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <div class="login-brand">
+      <img src="/assets/logo-only.png" alt="WAManager logo" />
+      <h1>WAManager</h1>
+    </div>
+    <p class="login-sub">Sign in to access your WhatsApp campaigns and AI assistant.</p>
+
+    <div id="loginError" class="login-error" hidden></div>
+
+    <form id="loginForm" autocomplete="on">
+      <div class="login-field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required autofocus />
+      </div>
+      <div class="login-field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <button id="loginBtn" class="btn btn-primary login-submit" type="submit">Sign in</button>
+    </form>
+  </main>
+  <script src="/js/login.js"></script>
+</body>
+</html>

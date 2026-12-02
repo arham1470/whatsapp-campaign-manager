@@ -21,6 +21,11 @@ window.WAManager = (() => {
 
   async function apiJson(url, options = {}) {
     const response = await fetch(url, options);
+    if (response.status === 401) {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.assign(`/login?next=${next}`);
+      throw new Error('Authentication required.');
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
     return data;
@@ -324,6 +329,25 @@ window.WAManager = (() => {
           },
         });
       });
+    }
+
+    const sidebarFooter = document.querySelector('.sidebar-footer');
+    if (sidebarFooter && !$('appSignOutBtn')) {
+      const signOutBtn = document.createElement('button');
+      signOutBtn.id = 'appSignOutBtn';
+      signOutBtn.type = 'button';
+      signOutBtn.className = 'btn btn-secondary btn-sm';
+      signOutBtn.style.marginTop = '8px';
+      signOutBtn.style.width = '100%';
+      signOutBtn.textContent = 'Sign out';
+      signOutBtn.addEventListener('click', async () => {
+        try {
+          await fetch('/api/auth/logout', { method: 'POST' });
+        } finally {
+          window.location.assign('/login');
+        }
+      });
+      sidebarFooter.appendChild(signOutBtn);
     }
 
     const confirmCancel = $('confirmCancel');
