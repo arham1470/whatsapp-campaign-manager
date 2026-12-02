@@ -391,16 +391,24 @@
 
           <!-- TAB 4: AI APIS & FAILOVER -->
           <div id="tab-apis" class="ai-tab-panel" hidden>
-            <article class="card ai-settings-card">
-              <div class="card-heading">
-                <div>
-                  <h3>AI APIs &amp; Automatic Failover</h3>
-                  <p>Add multiple free or paid API providers in priority order. If the top provider fails, times out, or hits a rate limit, the next enabled provider replies automatically.</p>
+            <article class="card ai-settings-card apis-card">
+              <div class="card-heading apis-card-head">
+                <div class="apis-title-group">
+                  <span class="apis-head-icon" aria-hidden="true">
+                    <svg><use href="#i-refresh"/></svg>
+                  </span>
+                  <div>
+                    <div class="apis-title-row">
+                      <h3>AI APIs &amp; Automatic Failover</h3>
+                      <span class="apis-chain-pill">Auto-Failover</span>
+                    </div>
+                    <p>Add multiple free or paid API providers in priority order. If the top provider fails, times out, or hits a rate limit, the next enabled provider replies automatically.</p>
+                  </div>
                 </div>
               </div>
 
-              <form id="aiApisForm">
-                <div class="ai-failover-bar">
+              <form id="aiApisForm" class="apis-form">
+                <div class="ai-failover-bar apis-failover-panel">
                   <div class="field">
                     <label for="providerTimeoutSecInput">Timeout per API (sec)</label>
                     <input id="providerTimeoutSecInput" type="number" min="5" max="60" value="15" />
@@ -411,7 +419,7 @@
                   </div>
                 </div>
 
-                <div class="ai-preset-section">
+                <div class="ai-preset-section apis-preset-panel">
                   <div class="label-row">
                     <label>Add Free / Custom AI Provider</label>
                     <span class="subtle">Click a preset to append to your failover chain</span>
@@ -428,9 +436,9 @@
                   </div>
                 </div>
 
-                <div id="providersList" class="ai-providers-list"></div>
+                <div id="providersList" class="ai-providers-list apis-providers-list"></div>
 
-                <div class="library-form-actions" style="margin-top:16px;">
+                <div class="library-form-actions apis-form-actions">
                   <button id="saveApisConfigBtn" class="btn btn-primary btn-sm" type="submit">Save APIs &amp; Failover Order</button>
                 </div>
               </form>
