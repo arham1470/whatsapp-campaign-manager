@@ -968,24 +968,24 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
 
   function getProviderStatusPill(p) {
     if (p.enabled === false) {
-      return '<span class="tag-pill">Disabled</span>';
+      return '<span class="tag-pill apis-status-pill is-muted">Disabled</span>';
     }
     const isLocal = p.type === 'openai_compatible' && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(p.baseUrl || '');
     const hasKey = (!p.clearApiKey && p.hasApiKey) || Boolean(p.pendingApiKey) || isLocal;
     if (!hasKey) {
-      return '<span class="tag-pill">Needs API key</span>';
+      return '<span class="tag-pill apis-status-pill is-warning">Needs API key</span>';
     }
     const runtime = state.providerStatuses?.[p.id];
     if (runtime?.status === 'cooldown' && runtime.cooldownRemainingSec > 0) {
-      return `<span class="tag-pill">Cooldown (${runtime.cooldownRemainingSec}s)</span>`;
+      return `<span class="tag-pill apis-status-pill is-warning">Cooldown (${runtime.cooldownRemainingSec}s)</span>`;
     }
     if (runtime?.lastError && runtime.status === 'error') {
-      return '<span class="tag-pill">Last call failed</span>';
+      return '<span class="tag-pill apis-status-pill is-error">Last call failed</span>';
     }
     if (runtime?.lastSuccessAt) {
-      return `<span class="tag-pill">Healthy${runtime.lastLatencyMs ? ` · ${runtime.lastLatencyMs}ms` : ''}</span>`;
+      return `<span class="tag-pill apis-status-pill is-healthy">Healthy${runtime.lastLatencyMs ? ` · ${runtime.lastLatencyMs}ms` : ''}</span>`;
     }
-    return '<span class="tag-pill">Ready</span>';
+    return '<span class="tag-pill apis-status-pill is-ready">Ready</span>';
   }
 
   function formatEndpointHost(baseUrl) {
@@ -1008,6 +1008,27 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     const enabledReadyCount = (state.config?.providers || []).filter((p) => p.enabled !== false && p.hasApiKey).length;
     if (apiEls.badge) {
       apiEls.badge.textContent = `${enabledReadyCount}`;
+    }
+
+    const totalEl = $('apisKpiTotal');
+    const readyEl = $('apisKpiReady');
+    const issuesEl = $('apisKpiIssues');
+    if (totalEl) totalEl.textContent = String(state.draftProviders.length);
+    if (readyEl) {
+      const draftReady = state.draftProviders.filter((p) => {
+        if (p.enabled === false) return false;
+        const isLocal = p.type === 'openai_compatible' && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(p.baseUrl || '');
+        return (!p.clearApiKey && p.hasApiKey) || Boolean(p.pendingApiKey) || isLocal;
+      }).length;
+      readyEl.textContent = String(draftReady);
+    }
+    if (issuesEl) {
+      const issueCount = state.draftProviders.filter((p) => {
+        if (p.enabled === false) return false;
+        const rt = state.providerStatuses?.[p.id];
+        return (rt?.status === 'cooldown' && rt.cooldownRemainingSec > 0) || rt?.status === 'error';
+      }).length;
+      issuesEl.textContent = String(issueCount);
     }
 
     if (!state.draftProviders.length) {
@@ -1087,7 +1108,7 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
           `;
 
         return `
-          <div class="ai-provider-card${p.enabled === false ? ' is-disabled' : ''}${isEditing ? ' is-editing' : ''}" data-id="${escapeHtml(p.id)}">
+          <div class="ai-provider-card${idx === 0 ? ' is-primary' : ''}${p.enabled === false ? ' is-disabled' : ''}${isEditing ? ' is-editing' : ''}" data-id="${escapeHtml(p.id)}">
             <div class="ai-provider-head">
               <div class="ai-provider-title">
                 <span class="ai-provider-priority">${priorityText}</span>

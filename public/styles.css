@@ -6701,3 +6701,185 @@ select {
     justify-content: center;
   }
 }
+
+/* --- Enhanced #tab-apis Overview, Preset Grid & Provider Status Pills --- */
+.apis-overview-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.apis-kpi {
+  padding: 13px 16px;
+  border-radius: 13px;
+  background: #f8fbf9;
+  border: 1px solid #e4ede8;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.apis-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #5b7268;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.apis-kpi-val {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0f1f19;
+  line-height: 1.1;
+}
+
+.apis-kpi.is-ready {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.apis-kpi.is-ready .apis-kpi-val {
+  color: #047857;
+}
+
+.apis-kpi.is-issues {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.apis-kpi.is-issues .apis-kpi-val {
+  color: #b45309;
+}
+
+.apis-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.apis-preset-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid #d5e3dc;
+  background: #ffffff;
+  color: #0f1f19;
+  font: inherit;
+  font-size: 0.81rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.apis-preset-tile:hover {
+  border-color: #10b981;
+  background: #f2fbf7;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(16, 185, 129, 0.12);
+}
+
+.apis-preset-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apis-preset-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.apis-preset-tag.is-free {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.apis-preset-tag.is-local {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.apis-card .ai-provider-card.is-primary {
+  border-left: 4px solid #10b981;
+}
+
+.apis-card .ai-provider-card.is-disabled {
+  opacity: 0.72;
+  background: #f9fbfa;
+}
+
+.apis-status-pill {
+  font-weight: 600;
+}
+
+.apis-status-pill.is-healthy,
+.apis-status-pill.is-ready {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+.apis-status-pill.is-warning {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.apis-status-pill.is-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.apis-status-pill.is-muted {
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+
+@media (max-width: 980px) {
+  .apis-preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .apis-overview-strip {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .apis-preset-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .apis-card .ai-provider-controls {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed #e6eeea;
+  }
+
+  .apis-card .ai-provider-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}

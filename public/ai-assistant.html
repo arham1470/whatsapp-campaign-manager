@@ -408,6 +408,21 @@
               </div>
 
               <form id="aiApisForm" class="apis-form">
+                <div class="apis-overview-strip" aria-label="AI provider chain overview">
+                  <div class="apis-kpi">
+                    <span class="apis-kpi-label">Configured</span>
+                    <strong id="apisKpiTotal" class="apis-kpi-val">0</strong>
+                  </div>
+                  <div class="apis-kpi is-ready">
+                    <span class="apis-kpi-label">Ready &amp; Enabled</span>
+                    <strong id="apisKpiReady" class="apis-kpi-val">0</strong>
+                  </div>
+                  <div class="apis-kpi is-issues">
+                    <span class="apis-kpi-label">Cooldown / Issues</span>
+                    <strong id="apisKpiIssues" class="apis-kpi-val">0</strong>
+                  </div>
+                </div>
+
                 <div class="ai-failover-bar apis-failover-panel">
                   <div class="field">
                     <label for="providerTimeoutSecInput">Timeout per API (sec)</label>
@@ -424,15 +439,39 @@
                     <label>Add Free / Custom AI Provider</label>
                     <span class="subtle">Click a preset to append to your failover chain</span>
                   </div>
-                  <div class="ai-preset-bar">
-                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="gemini">+ Google Gemini (Free)</button>
-                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="groq">+ Groq (Free)</button>
-                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="openrouter">+ OpenRouter (:free)</button>
-                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="cerebras">+ Cerebras (Free)</button>
-                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="mistral">+ Mistral (Free)</button>
-                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="github">+ GitHub Models (Free)</button>
-                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="ollama">+ Ollama (Local)</button>
-                    <button class="btn btn-secondary btn-xs ai-preset-btn" type="button" data-preset="custom">+ Custom OpenAI-Compatible</button>
+                  <div class="ai-preset-bar apis-preset-grid">
+                    <button class="ai-preset-btn apis-preset-tile" type="button" data-preset="gemini">
+                      <span class="apis-preset-name">+ Google Gemini</span>
+                      <span class="apis-preset-tag is-free">Free</span>
+                    </button>
+                    <button class="ai-preset-btn apis-preset-tile" type="button" data-preset="groq">
+                      <span class="apis-preset-name">+ Groq</span>
+                      <span class="apis-preset-tag is-free">Free</span>
+                    </button>
+                    <button class="ai-preset-btn apis-preset-tile" type="button" data-preset="openrouter">
+                      <span class="apis-preset-name">+ OpenRouter</span>
+                      <span class="apis-preset-tag is-free">:free</span>
+                    </button>
+                    <button class="ai-preset-btn apis-preset-tile" type="button" data-preset="cerebras">
+                      <span class="apis-preset-name">+ Cerebras</span>
+                      <span class="apis-preset-tag is-free">Free</span>
+                    </button>
+                    <button class="ai-preset-btn apis-preset-tile" type="button" data-preset="mistral">
+                      <span class="apis-preset-name">+ Mistral</span>
+                      <span class="apis-preset-tag is-free">Free</span>
+                    </button>
+                    <button class="ai-preset-btn apis-preset-tile" type="button" data-preset="github">
+                      <span class="apis-preset-name">+ GitHub Models</span>
+                      <span class="apis-preset-tag is-free">Free</span>
+                    </button>
+                    <button class="ai-preset-btn apis-preset-tile" type="button" data-preset="ollama">
+                      <span class="apis-preset-name">+ Ollama</span>
+                      <span class="apis-preset-tag is-local">Local</span>
+                    </button>
+                    <button class="ai-preset-btn apis-preset-tile" type="button" data-preset="custom">
+                      <span class="apis-preset-name">+ Custom OpenAI</span>
+                      <span class="apis-preset-tag">URL</span>
+                    </button>
                   </div>
                 </div>
 
