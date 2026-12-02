@@ -4,6 +4,16 @@
   const submitBtn = document.getElementById('loginBtn');
   const usernameEl = document.getElementById('username');
   const passwordEl = document.getElementById('password');
+  const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+
+  if (togglePasswordBtn && passwordEl) {
+    togglePasswordBtn.addEventListener('click', () => {
+      const showing = passwordEl.type === 'text';
+      passwordEl.type = showing ? 'password' : 'text';
+      togglePasswordBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      togglePasswordBtn.title = showing ? 'Show password' : 'Hide password';
+    });
+  }
 
   function showError(msg) {
     errorBox.textContent = msg;

@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="/assets/wamanager-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <style>
     body.login-page {
@@ -19,7 +19,7 @@
       justify-content: center;
       padding: 24px;
       background: radial-gradient(circle at top right, #0d3b2e 0%, #051f18 55%, #03140f 100%);
-      overflow: hidden;
+      overflow-x: hidden;
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
     .login-bg-photo {
@@ -38,8 +38,8 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(640px circle at 20% 20%, rgba(16, 185, 129, 0.18), transparent 60%),
-        radial-gradient(520px circle at 82% 78%, rgba(52, 211, 153, 0.12), transparent 65%);
+        radial-gradient(640px circle at 18% 20%, rgba(16, 185, 129, 0.2), transparent 60%),
+        radial-gradient(520px circle at 82% 78%, rgba(52, 211, 153, 0.14), transparent 65%);
       pointer-events: none;
       z-index: 0;
     }
@@ -47,116 +47,321 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 420px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      border-radius: 20px;
-      padding: 36px 34px 30px;
-      box-shadow: 0 24px 60px rgba(2, 16, 12, 0.45);
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      border-radius: 24px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow:
+        0 30px 80px rgba(2, 16, 12, 0.55),
+        0 0 0 1px rgba(16, 185, 129, 0.12);
+    }
+    .login-showcase {
+      position: relative;
+      padding: 40px 36px;
+      background: linear-gradient(155deg, #062a20 0%, #0a3c2d 55%, #06251c 100%);
+      color: #ecfdf5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .login-showcase::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      right: -90px;
+      bottom: -90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.25) 0%, transparent 70%);
+      pointer-events: none;
     }
     .login-brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 28px;
     }
     .login-brand-tile {
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      background: #06281e;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
       display: grid;
       place-items: center;
-      box-shadow: 0 6px 16px rgba(6, 40, 30, 0.22);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
     }
     .login-brand-tile img {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       object-fit: contain;
     }
-    .login-brand h1 {
-      margin: 0;
-      font-size: 1.3rem;
+    .login-brand-name {
+      font-size: 1.15rem;
       font-weight: 700;
-      color: #0f1f19;
       letter-spacing: -0.02em;
+      color: #ffffff;
     }
-    .login-brand-sub {
-      display: block;
-      font-size: 0.76rem;
-      color: #5b7268;
-      font-weight: 500;
-      margin-top: 1px;
+    .login-brand-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #6ee7b7;
     }
-    .login-sub {
-      margin: 0 0 22px;
+    .login-hero-title {
+      margin: 0 0 12px;
+      font-size: 1.75rem;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+    .login-hero-title span {
+      color: #34d399;
+    }
+    .login-hero-copy {
+      margin: 0 0 26px;
       font-size: 0.9rem;
+      line-height: 1.55;
+      color: rgba(236, 253, 245, 0.78);
+    }
+    .login-features {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+    .login-features li {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 0.85rem;
+      color: rgba(236, 253, 245, 0.92);
+    }
+    .login-feature-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: #6ee7b7;
+      display: grid;
+      place-items: center;
+      flex: 0 0 28px;
+    }
+    .login-feature-icon svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .login-security-pill {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #d1fae5;
+    }
+    .login-security-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+    }
+    .login-form-panel {
+      padding: 42px 38px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .login-form-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f1f19;
+    }
+    .login-form-header p {
+      margin: 0 0 24px;
+      font-size: 0.88rem;
+      color: #5b7268;
       line-height: 1.5;
-      color: #475d54;
     }
     .login-field {
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
     .login-field label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: #1e332b;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
+    }
+    .login-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .login-input-icon {
+      position: absolute;
+      left: 13px;
+      width: 17px;
+      height: 17px;
+      color: #7c938a;
+      pointer-events: none;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .login-field input {
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 10px;
-      border: 1px solid #d5e0db;
-      background: #ffffff;
+      padding: 11px 40px 11px 40px;
+      border-radius: 11px;
+      border: 1.5px solid #dce6e1;
+      background: #f9fbfa;
       color: #0f1f19;
       font: inherit;
       font-size: 0.92rem;
       box-sizing: border-box;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
     }
     .login-field input:focus {
       outline: none;
+      background: #ffffff;
       border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+    }
+    .login-toggle-pw {
+      position: absolute;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      color: #6b8278;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .login-toggle-pw:hover {
+      color: #0f1f19;
+      background: rgba(15, 31, 25, 0.06);
+    }
+    .login-toggle-pw svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .login-error {
       background: #fef2f2;
       color: #b91c1c;
       border: 1px solid #fecaca;
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 10px 13px;
       font-size: 0.84rem;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
     .login-submit {
       width: 100%;
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      padding: 12px 16px;
+      gap: 8px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font: inherit;
       font-size: 0.94rem;
       font-weight: 600;
-      border-radius: 10px;
+      cursor: pointer;
       margin-top: 4px;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .login-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(16, 185, 129, 0.36);
+      filter: brightness(1.03);
+    }
+    .login-submit:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .login-submit svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .login-foot {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid #e6eeea;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid #ebf1ee;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 0.78rem;
-      color: #647b71;
+      color: #6b8278;
     }
     .login-foot a {
-      color: #0f766e;
+      color: #059669;
       text-decoration: none;
       font-weight: 600;
     }
     .login-foot a:hover {
       text-decoration: underline;
+    }
+    @media (max-width: 780px) {
+      .login-card {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+      }
+      .login-showcase {
+        padding: 28px 26px;
+      }
+      .login-features,
+      .login-security-pill {
+        display: none;
+      }
+      .login-hero-copy {
+        margin-bottom: 0;
+      }
+      .login-form-panel {
+        padding: 30px 26px 26px;
+      }
     }
   </style>
 </head>
@@ -170,36 +375,98 @@
   <div class="login-bg-glow" aria-hidden="true"></div>
 
   <main class="login-card">
-    <div class="login-brand">
-      <div class="login-brand-tile">
-        <img src="/assets/logo-only.png" alt="WAManager logo" />
-      </div>
+    <section class="login-showcase" aria-label="Workspace overview">
       <div>
-        <h1>WAManager</h1>
-        <span class="login-brand-sub">Marketing &amp; Campaign Workspace</span>
+        <div class="login-brand">
+          <div class="login-brand-tile">
+            <img src="/assets/logo-only.png" alt="WAManager logo" />
+          </div>
+          <div>
+            <div class="login-brand-name">WAManager</div>
+            <span class="login-brand-badge">Marketing Workspace</span>
+          </div>
+        </div>
+        <h2 class="login-hero-title">Command your <span>WhatsApp</span> outreach.</h2>
+        <p class="login-hero-copy">
+          Run targeted campaigns, automate student &amp; lead replies with AI, and monitor every delivery in real time.
+        </p>
+        <ul class="login-features">
+          <li>
+            <span class="login-feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </span>
+            <span>Personalized bulk campaigns &amp; media</span>
+          </li>
+          <li>
+            <span class="login-feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>
+            </span>
+            <span>24/7 AI Campus Ambassador &amp; lead inbox</span>
+          </li>
+          <li>
+            <span class="login-feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+            </span>
+            <span>Live delivery receipts &amp; CSV/PDF exports</span>
+          </li>
+        </ul>
       </div>
-    </div>
-    <p class="login-sub">Sign in to manage WhatsApp campaigns, lead tracking, and your AI ambassador.</p>
-
-    <div id="loginError" class="login-error" hidden></div>
-
-    <form id="loginForm" autocomplete="on">
-      <div class="login-field">
-        <label for="username">Username</label>
-        <input id="username" name="username" type="text" autocomplete="username" placeholder="admin" required autofocus />
+      <div class="login-security-pill">
+        <span class="login-security-dot" aria-hidden="true"></span>
+        <span>Protected Admin Session</span>
       </div>
-      <div class="login-field">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
-      </div>
-      <button id="loginBtn" class="btn btn-primary login-submit" type="submit">Sign in</button>
-    </form>
+    </section>
 
-    <div class="login-foot">
-      <span>Protected Admin Portal</span>
-      <a href="/">Back to home</a>
-    </div>
+    <section class="login-form-panel">
+      <div class="login-form-header">
+        <h1>Welcome back</h1>
+        <p>Sign in with your admin credentials to continue.</p>
+      </div>
+
+      <div id="loginError" class="login-error" hidden></div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="login-field">
+          <label for="username">Username</label>
+          <div class="login-input-wrap">
+            <svg class="login-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 21a8 8 0 0 0-16 0" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="admin" required autofocus />
+          </div>
+        </div>
+
+        <div class="login-field">
+          <label for="password">Password</label>
+          <div class="login-input-wrap">
+            <svg class="login-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            <button id="togglePasswordBtn" class="login-toggle-pw" type="button" aria-label="Show password" title="Show password">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="loginBtn" class="login-submit" type="submit">
+          <span>Sign in to workspace</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <div class="login-foot">
+        <span>Secured with HttpOnly session</span>
+        <a href="/">Back to home</a>
+      </div>
+    </section>
   </main>
+
   <script src="/js/login.js"></script>
 </body>
 </html>
