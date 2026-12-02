@@ -10,99 +10,195 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <style>
-    body {
+    body.login-page {
+      position: relative;
       min-height: 100vh;
+      margin: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: var(--bg, #f4f7f5);
+      background: radial-gradient(circle at top right, #0d3b2e 0%, #051f18 55%, #03140f 100%);
+      overflow: hidden;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .login-bg-photo {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.16;
+      filter: saturate(0.85) contrast(1.05);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+    .login-bg-glow {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(640px circle at 20% 20%, rgba(16, 185, 129, 0.18), transparent 60%),
+        radial-gradient(520px circle at 82% 78%, rgba(52, 211, 153, 0.12), transparent 65%);
+      pointer-events: none;
+      z-index: 0;
     }
     .login-card {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 400px;
-      background: var(--surface, #ffffff);
-      border: 1px solid var(--border, #e2e8f0);
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 12px 32px rgba(15, 31, 25, 0.08);
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 20px;
+      padding: 36px 34px 30px;
+      box-shadow: 0 24px 60px rgba(2, 16, 12, 0.45);
     }
     .login-brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-    .login-brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+    .login-brand-tile {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #06281e;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(6, 40, 30, 0.22);
+    }
+    .login-brand-tile img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
     }
     .login-brand h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       font-weight: 700;
+      color: #0f1f19;
+      letter-spacing: -0.02em;
+    }
+    .login-brand-sub {
+      display: block;
+      font-size: 0.76rem;
+      color: #5b7268;
+      font-weight: 500;
+      margin-top: 1px;
     }
     .login-sub {
-      margin: 0 0 24px;
+      margin: 0 0 22px;
       font-size: 0.9rem;
-      color: var(--text-2, #475569);
+      line-height: 1.5;
+      color: #475d54;
     }
     .login-field {
       margin-bottom: 16px;
     }
     .login-field label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
+      color: #1e332b;
       margin-bottom: 6px;
     }
     .login-field input {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border, #cbd5e1);
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #d5e0db;
+      background: #ffffff;
+      color: #0f1f19;
       font: inherit;
+      font-size: 0.92rem;
       box-sizing: border-box;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .login-field input:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
     }
     .login-error {
       background: #fef2f2;
       color: #b91c1c;
       border: 1px solid #fecaca;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       margin-bottom: 16px;
     }
     .login-submit {
       width: 100%;
       justify-content: center;
-      padding: 11px 16px;
-      font-size: 0.95rem;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      border-radius: 10px;
+      margin-top: 4px;
+    }
+    .login-foot {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #e6eeea;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #647b71;
+    }
+    .login-foot a {
+      color: #0f766e;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .login-foot a:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
-<body>
+<body class="login-page">
+  <img
+    class="login-bg-photo"
+    src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1920&q=80"
+    alt=""
+    aria-hidden="true"
+  />
+  <div class="login-bg-glow" aria-hidden="true"></div>
+
   <main class="login-card">
     <div class="login-brand">
-      <img src="/assets/logo-only.png" alt="WAManager logo" />
-      <h1>WAManager</h1>
+      <div class="login-brand-tile">
+        <img src="/assets/logo-only.png" alt="WAManager logo" />
+      </div>
+      <div>
+        <h1>WAManager</h1>
+        <span class="login-brand-sub">Marketing &amp; Campaign Workspace</span>
+      </div>
     </div>
-    <p class="login-sub">Sign in to access your WhatsApp campaigns and AI assistant.</p>
+    <p class="login-sub">Sign in to manage WhatsApp campaigns, lead tracking, and your AI ambassador.</p>
 
     <div id="loginError" class="login-error" hidden></div>
 
     <form id="loginForm" autocomplete="on">
       <div class="login-field">
         <label for="username">Username</label>
-        <input id="username" name="username" type="text" autocomplete="username" required autofocus />
+        <input id="username" name="username" type="text" autocomplete="username" placeholder="admin" required autofocus />
       </div>
       <div class="login-field">
         <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required />
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
       </div>
       <button id="loginBtn" class="btn btn-primary login-submit" type="submit">Sign in</button>
     </form>
+
+    <div class="login-foot">
+      <span>Protected Admin Portal</span>
+      <a href="/">Back to home</a>
+    </div>
   </main>
   <script src="/js/login.js"></script>
 </body>
