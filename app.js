@@ -1,6 +1,13 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+
+// Load .env before requiring internal modules that read process.env at startup
+const envFilePath = path.join(__dirname, '.env');
+if (typeof process.loadEnvFile === 'function' && fs.existsSync(envFilePath)) {
+  process.loadEnvFile(envFilePath);
+}
+
 const express = require('express');
 const multer = require('multer');
 const { WhatsAppService } = require('./lib/whatsappService');
