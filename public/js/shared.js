@@ -331,23 +331,35 @@ window.WAManager = (() => {
       });
     }
 
-    const sidebarFooter = document.querySelector('.sidebar-footer');
-    if (sidebarFooter && !$('appSignOutBtn')) {
+    const adminSidebar = $('sidebar');
+    if (adminSidebar && !$('appSignOutBtn')) {
       const signOutBtn = document.createElement('button');
       signOutBtn.id = 'appSignOutBtn';
       signOutBtn.type = 'button';
-      signOutBtn.className = 'btn btn-secondary btn-sm';
-      signOutBtn.style.marginTop = '8px';
-      signOutBtn.style.width = '100%';
-      signOutBtn.textContent = 'Sign out';
-      signOutBtn.addEventListener('click', async () => {
-        try {
-          await fetch('/api/auth/logout', { method: 'POST' });
-        } finally {
-          window.location.assign('/login');
-        }
+      signOutBtn.className = 'nav-item sidebar-logout-btn';
+      signOutBtn.dataset.tooltip = 'Admin logout';
+      signOutBtn.setAttribute('aria-label', 'Log out of admin session');
+      signOutBtn.innerHTML = `${iconUse('i-logout')}<span>Log out</span>`;
+      signOutBtn.addEventListener('click', () => {
+        askConfirmation({
+          title: 'Sign out of WAManager?',
+          message: 'Your admin session will end and you will be returned to the sign-in screen.',
+          confirmLabel: 'Sign out',
+          onConfirm: async () => {
+            try {
+              await fetch('/api/auth/logout', { method: 'POST' });
+            } finally {
+              window.location.assign('/login');
+            }
+          },
+        });
       });
-      sidebarFooter.appendChild(signOutBtn);
+      const sidebarFoot = adminSidebar.querySelector('.sidebar-foot');
+      if (sidebarFoot) {
+        adminSidebar.insertBefore(signOutBtn, sidebarFoot);
+      } else {
+        adminSidebar.appendChild(signOutBtn);
+      }
     }
 
     const confirmCancel = $('confirmCancel');
