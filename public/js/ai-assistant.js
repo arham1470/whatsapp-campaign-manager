@@ -298,6 +298,10 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
   // --- Lead Summary Table Tab ---
   const summaryEls = {
     countBadge: $('summaryCountBadge'),
+    kpiTotal: $('summaryKpiTotal'),
+    kpiNeedsHuman: $('summaryKpiNeedsHuman'),
+    kpiHot: $('summaryKpiHot'),
+    kpiPaused: $('summaryKpiPaused'),
     searchInput: $('summarySearchInput'),
     conditionFilter: $('summaryConditionFilter'),
     exportPdfBtn: $('exportSummaryPdfBtn'),
@@ -349,6 +353,23 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
       return hay.includes(query);
     });
 
+    if (summaryEls.kpiTotal) summaryEls.kpiTotal.textContent = String(state.conversations.length);
+    if (summaryEls.kpiNeedsHuman) {
+      summaryEls.kpiNeedsHuman.textContent = String(state.conversations.filter((c) => c.needsHuman).length);
+    }
+    if (summaryEls.kpiHot) {
+      summaryEls.kpiHot.textContent = String(
+        state.conversations.filter(
+          (c) => c.leadStage === 'interested' || c.leadStage === 'ready_to_register'
+        ).length
+      );
+    }
+    if (summaryEls.kpiPaused) {
+      summaryEls.kpiPaused.textContent = String(
+        state.conversations.filter((c) => isConversationPaused(c)).length
+      );
+    }
+
     if (!filtered.length) {
       summaryEls.tableBody.innerHTML = state.conversations.length
         ? '<tr class="empty-row"><td colspan="6">No student conversations match your filter.</td></tr>'
@@ -365,31 +386,46 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
           ? formatTime(c.lastAiReplyAt)
           : 'Waiting / No AI reply';
         const campaignTag = c.campaignContext
-          ? '<span class="tag-pill" style="margin-left:4px;">Campaign</span>'
+          ? '<span class="tag-pill summary-campaign-tag">Campaign</span>'
           : '';
         const resolveBtn = c.needsHuman
           ? `<button class="btn btn-primary btn-sm" type="button" data-summary-action="resolve" data-chat-id="${escapeHtml(c.chatId)}">Mark handled</button>`
           : '';
         const pauseBtnLabel = paused ? 'Resume' : 'Pause';
+        const displayName = c.name || c.phone || c.chatId;
+        const initials = String(displayName)
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0] || '')
+          .join('')
+          .toUpperCase() || 'ST';
 
         return `
-          <tr>
-            <td>
-              <div><strong>${escapeHtml(c.name || c.phone || c.chatId)}</strong>${campaignTag}</div>
-              <div class="subtle" style="font-size:0.78rem;">+${escapeHtml(c.phone || '')}</div>
+          <tr class="${c.needsHuman ? 'is-needs-human' : ''}">
+            <td data-label="Student">
+              <div class="summary-student-cell">
+                <span class="summary-avatar${c.needsHuman ? ' is-alert' : ''}" aria-hidden="true">${escapeHtml(initials)}</span>
+                <div class="summary-student-info">
+                  <div class="summary-student-name"><strong>${escapeHtml(displayName)}</strong>${campaignTag}</div>
+                  <div class="summary-student-phone">+${escapeHtml(c.phone || '')}</div>
+                </div>
+              </div>
             </td>
-            <td>${escapeHtml(c.interestedCourse || 'General')}</td>
-            <td style="max-width:320px;">
-              <div style="font-size:0.84rem;color:var(--text-2);line-height:1.4;">${escapeHtml(summaryText)}</div>
-              <div class="subtle" style="font-size:0.73rem;margin-top:2px;">${msgCount} message${msgCount === 1 ? '' : 's'}</div>
+            <td data-label="Course">
+              <span class="summary-course-pill">${escapeHtml(c.interestedCourse || 'General')}</span>
             </td>
-            <td>
-              <div>${escapeHtml(botReplyText)}</div>
-              <div class="subtle" style="font-size:0.73rem;">Active ${formatTime(c.lastMessageAt)}</div>
+            <td data-label="Chat Summary" class="summary-text-col">
+              <div class="summary-text-main">${escapeHtml(summaryText)}</div>
+              <div class="summary-msg-count">${msgCount} message${msgCount === 1 ? '' : 's'}</div>
             </td>
-            <td>${getConditionBadge(c)}</td>
-            <td class="actions-col">
-              <div class="library-item-actions" style="justify-content:flex-end;">
+            <td data-label="Bot Reply">
+              <div class="summary-reply-time">${escapeHtml(botReplyText)}</div>
+              <div class="summary-last-active">Active ${formatTime(c.lastMessageAt)}</div>
+            </td>
+            <td data-label="Condition">${getConditionBadge(c)}</td>
+            <td data-label="Actions" class="actions-col">
+              <div class="library-item-actions summary-row-actions">
                 ${resolveBtn}
                 <button class="btn btn-secondary btn-sm" type="button" data-summary-action="open" data-chat-id="${escapeHtml(c.chatId)}">View chat</button>
                 <button class="btn btn-secondary btn-sm" type="button" data-summary-action="toggle-pause" data-chat-id="${escapeHtml(c.chatId)}">${pauseBtnLabel}</button>

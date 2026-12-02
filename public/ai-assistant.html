@@ -143,17 +143,42 @@
 
           <!-- TAB 0: LEAD SUMMARY TABLE -->
           <div id="tab-summary" class="ai-tab-panel">
-            <article class="card recent-card">
-              <div class="card-heading">
-                <div>
-                  <h3>WhatsApp Bot Lead Summary</h3>
-                  <p>Quick overview of who contacted, bot reply status, short chat summary, and current condition.</p>
+            <article class="card recent-card summary-card">
+              <div class="card-heading summary-card-head">
+                <div class="summary-title-group">
+                  <span class="summary-head-icon" aria-hidden="true">
+                    <svg><use href="#i-bot"/></svg>
+                  </span>
+                  <div>
+                    <h3>WhatsApp Bot Lead Summary</h3>
+                    <p>Live overview of student inquiries, AI reply status, chat summaries, and lead conditions.</p>
+                  </div>
                 </div>
-                <div class="library-item-actions">
+                <div class="library-item-actions summary-head-actions">
                   <a id="exportSummaryPdfBtn" class="btn btn-secondary btn-sm" href="/api/ai/conversations/export-pdf">Export PDF</a>
                 </div>
               </div>
-              <div class="filter-bar">
+
+              <div class="summary-kpi-strip" aria-label="Lead summary metrics">
+                <div class="summary-kpi">
+                  <span class="summary-kpi-label">Total Inquiries</span>
+                  <strong id="summaryKpiTotal" class="summary-kpi-val">0</strong>
+                </div>
+                <div class="summary-kpi is-alert">
+                  <span class="summary-kpi-label">Needs Human</span>
+                  <strong id="summaryKpiNeedsHuman" class="summary-kpi-val">0</strong>
+                </div>
+                <div class="summary-kpi is-hot">
+                  <span class="summary-kpi-label">Hot / Ready</span>
+                  <strong id="summaryKpiHot" class="summary-kpi-val">0</strong>
+                </div>
+                <div class="summary-kpi is-paused">
+                  <span class="summary-kpi-label">AI Paused</span>
+                  <strong id="summaryKpiPaused" class="summary-kpi-val">0</strong>
+                </div>
+              </div>
+
+              <div class="filter-bar summary-filter-bar">
                 <div class="search-box">
                   <svg><use href="#i-search"/></svg>
                   <input id="summarySearchInput" type="search" placeholder="Search name, phone, course, or summary..." />
@@ -168,8 +193,8 @@
                   <option value="dismissed">Dismissed</option>
                 </select>
               </div>
-              <div class="table-wrap">
-                <table class="data-table">
+              <div class="table-wrap summary-table-wrap">
+                <table class="data-table summary-table">
                   <thead>
                     <tr>
                       <th>Student</th>
