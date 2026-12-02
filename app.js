@@ -529,7 +529,7 @@ app.get('/api/contact-lists/:id/export', (req, res) => {
   if (!contactList) {
     return res.status(404).json({ error: 'Contact list not found.' });
   }
-  const csv = contactListToCsv(contactList);
+  const csv = contactListToCsv(contactList, { forExport: true });
   const safeName = contactList.name.replace(/[^a-zA-Z0-9_-]+/g, '_');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${safeName}-contacts.csv"`);
