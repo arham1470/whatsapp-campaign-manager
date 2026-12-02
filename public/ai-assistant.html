@@ -498,65 +498,98 @@
 
           <!-- TAB 5: PROMPT & BEHAVIOR SETTINGS -->
           <div id="tab-settings" class="ai-tab-panel" hidden>
-            <article class="card ai-settings-card" style="margin-bottom:18px;">
-              <div class="card-heading">
-                <div>
-                  <h3>Campus Profile &amp; Automation Behavior</h3>
-                  <p>Configure campus details, reply batching, human takeover pause, and Safe Test Mode.</p>
+            <article class="card ai-settings-card settings-card" style="margin-bottom:18px;">
+              <div class="card-heading settings-card-head">
+                <div class="settings-title-group">
+                  <span class="settings-head-icon" aria-hidden="true">
+                    <svg><use href="#i-bot"/></svg>
+                  </span>
+                  <div>
+                    <div class="settings-title-row">
+                      <h3>Campus Profile &amp; Automation Behavior</h3>
+                      <span class="settings-pill">Behavior</span>
+                    </div>
+                    <p>Configure campus details, reply batching, human takeover pause, and Safe Test Mode.</p>
+                  </div>
                 </div>
               </div>
-              <form id="aiConfigForm" class="ai-settings-grid">
-                <div class="field">
+
+              <form id="aiConfigForm" class="ai-settings-grid settings-form-grid">
+                <div class="field settings-box">
                   <label for="campusNameInput">Campus / Institution Name</label>
+                  <span class="subtle settings-field-hint">Shown in AI replies and PDF lead reports</span>
                   <input id="campusNameInput" type="text" placeholder="e.g. Horizon Institute of Technology" />
                 </div>
-                <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                  <div>
-                    <label for="debounceSecInput">Message batch wait (sec)</label>
-                    <input id="debounceSecInput" type="number" min="1" max="20" value="4" />
+
+                <div class="settings-timing-pair">
+                  <div class="field settings-box">
+                    <label for="debounceSecInput">Message batch wait</label>
+                    <span class="subtle settings-field-hint">Wait before replying to rapid bursts</span>
+                    <div class="apis-number-wrap">
+                      <input id="debounceSecInput" type="number" min="1" max="20" value="4" />
+                      <span class="apis-unit-tag">sec</span>
+                    </div>
                   </div>
-                  <div>
-                    <label for="humanPauseHoursInput">Human reply pause (hrs)</label>
-                    <input id="humanPauseHoursInput" type="number" min="0" max="168" value="12" />
+                  <div class="field settings-box">
+                    <label for="humanPauseHoursInput">Human reply pause</label>
+                    <span class="subtle settings-field-hint">Auto-pause AI after manual staff reply</span>
+                    <div class="apis-number-wrap">
+                      <input id="humanPauseHoursInput" type="number" min="0" max="168" value="12" />
+                      <span class="apis-unit-tag">hrs</span>
+                    </div>
                   </div>
                 </div>
-                <div class="field ai-field-full">
+
+                <div class="field ai-field-full settings-box">
                   <label for="campusInfoInput">Shared Campus Profile (Location, contacts, payment/bank info, general recognition)</label>
                   <textarea id="campusInfoInput" rows="5" placeholder="Campus address, official admissions phone/WhatsApp, registration hours, bank deposit instructions, general accreditation notes..."></textarea>
                 </div>
-                <div class="field ai-field-full">
-                  <label class="ai-checkbox-row">
+
+                <div class="field ai-field-full settings-panel-box">
+                  <label class="ai-checkbox-row settings-check-title">
                     <input id="whitelistOnlyCheck" type="checkbox" />
                     <span><strong>Safe Test Mode:</strong> Only auto-reply to the phone numbers listed below</span>
                   </label>
-                  <textarea id="whitelistNumbersInput" rows="2" placeholder="94771234567, 94719876543" style="margin-top:8px;"></textarea>
+                  <textarea id="whitelistNumbersInput" rows="2" placeholder="94771234567, 94719876543" style="margin-top:10px;"></textarea>
                 </div>
-                <div class="field ai-field-full" style="display:flex;gap:18px;flex-wrap:wrap;">
-                  <label class="ai-checkbox-row">
+
+                <div class="field ai-field-full settings-toggles-grid">
+                  <label class="ai-checkbox-row settings-toggle-tile">
                     <input id="ignoreGroupsCheck" type="checkbox" checked />
                     <span>Ignore WhatsApp group chats</span>
                   </label>
-                  <label class="ai-checkbox-row">
+                  <label class="ai-checkbox-row settings-toggle-tile">
                     <input id="sendTypingCheck" type="checkbox" checked />
                     <span>Show "typing..." indicator before replying</span>
                   </label>
                 </div>
-                <div class="library-form-actions ai-field-full">
+
+                <div class="library-form-actions ai-field-full settings-form-actions">
                   <button id="saveAiConfigBtn" class="btn btn-primary btn-sm" type="submit">Save Behavior Settings</button>
                 </div>
               </form>
             </article>
 
-            <article class="card ai-settings-card">
-              <div class="card-heading">
-                <div>
-                  <h3>Master Ambassador Prompt (<code>prompt/prompt.md</code>)</h3>
-                  <p>Loaded live on every AI reply. Edit here or directly in <code>prompt/prompt.md</code>.</p>
+            <article class="card ai-settings-card settings-card">
+              <div class="card-heading settings-card-head">
+                <div class="settings-title-group">
+                  <span class="settings-head-icon" aria-hidden="true">
+                    <svg><use href="#i-template"/></svg>
+                  </span>
+                  <div>
+                    <div class="settings-title-row">
+                      <h3>Master Ambassador Prompt (<code>prompt/prompt.md</code>)</h3>
+                      <span class="settings-pill">Live Prompt</span>
+                    </div>
+                    <p>Loaded live on every AI reply. Edit here or directly in <code>prompt/prompt.md</code>.</p>
+                  </div>
                 </div>
-                <button id="savePromptBtn" class="btn btn-secondary btn-sm" type="button">Save prompt.md</button>
+                <div class="settings-head-actions">
+                  <button id="savePromptBtn" class="btn btn-secondary btn-sm" type="button">Save prompt.md</button>
+                </div>
               </div>
-              <div class="field">
-                <textarea id="masterPromptInput" rows="14" style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;"></textarea>
+              <div class="field" style="margin-bottom:0;">
+                <textarea id="masterPromptInput" class="settings-prompt-editor" rows="14"></textarea>
               </div>
             </article>
           </div>
