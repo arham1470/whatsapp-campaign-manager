@@ -424,13 +424,25 @@
                 </div>
 
                 <div class="ai-failover-bar apis-failover-panel">
-                  <div class="field">
-                    <label for="providerTimeoutSecInput">Timeout per API (sec)</label>
-                    <input id="providerTimeoutSecInput" type="number" min="5" max="60" value="15" />
+                  <div class="field apis-failover-field">
+                    <div class="apis-field-copy">
+                      <label for="providerTimeoutSecInput">Timeout per API</label>
+                      <span class="subtle">Max wait before failing over to the next provider</span>
+                    </div>
+                    <div class="apis-number-wrap">
+                      <input id="providerTimeoutSecInput" type="number" min="5" max="60" value="15" />
+                      <span class="apis-unit-tag">sec</span>
+                    </div>
                   </div>
-                  <div class="field">
-                    <label for="cooldownSecInput">Cooldown on error / rate limit (sec)</label>
-                    <input id="cooldownSecInput" type="number" min="0" max="3600" value="120" />
+                  <div class="field apis-failover-field">
+                    <div class="apis-field-copy">
+                      <label for="cooldownSecInput">Cooldown on error / rate limit</label>
+                      <span class="subtle">Pause duration before retrying a failed provider</span>
+                    </div>
+                    <div class="apis-number-wrap">
+                      <input id="cooldownSecInput" type="number" min="0" max="3600" value="120" />
+                      <span class="apis-unit-tag">sec</span>
+                    </div>
                   </div>
                 </div>
 

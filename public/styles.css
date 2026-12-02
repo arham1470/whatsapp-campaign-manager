@@ -6612,12 +6612,72 @@ select {
 }
 
 .apis-failover-panel {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
   padding: 16px;
   border-radius: 14px;
   background: #f8fbf9;
   border: 1px solid #e4ede8;
   margin-bottom: 16px;
+}
+
+.apis-failover-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 0 !important;
+  padding: 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid #e2ebe6;
+}
+
+.apis-field-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.apis-field-copy label {
+  margin-bottom: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #0f1f19;
+}
+
+.apis-field-copy .subtle {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.apis-number-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.apis-number-wrap input {
+  width: 100%;
+  padding-right: 52px !important;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-weight: 600;
+}
+
+.apis-unit-tag {
+  position: absolute;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #eef5f1;
+  color: #475d54;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  pointer-events: none;
 }
 
 .apis-preset-panel {
