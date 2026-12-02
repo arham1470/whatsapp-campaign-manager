@@ -47,6 +47,7 @@ const {
 const { generateLeadsPdfBuffer } = require('./lib/pdfReport');
 
 const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 
@@ -61,6 +62,50 @@ const upload = multer({
 
 const app = express();
 const waService = new WhatsAppService();
+
+app.disable('x-powered-by');
+app.set('trust proxy', process.env.TRUST_PROXY === '1' ? 1 : false);
+
+const SIDEBAR_SCRIPT_HASH = crypto
+  .createHash('sha256')
+  .update("try{if(localStorage.getItem('wa_sidebar_collapsed')==='true')document.body.classList.add('sidebar-collapsed')}catch{}")
+  .digest('base64');
+
+const CSP_HEADER = [
+  "default-src 'self'",
+  `script-src 'self' 'sha256-${SIDEBAR_SCRIPT_HASH}'`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Content-Security-Policy', CSP_HEADER);
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
+/** Return a safe client-facing error message, hiding internal details in production. */
+function safeErrorMessage(err, fallback = 'Request failed.') {
+  if (!IS_PROD) {
+    return err?.message || fallback;
+  }
+  if (err?.expose === true && err?.message) {
+    return err.message;
+  }
+  return fallback;
+}
 
 app.use(express.json({ limit: '5mb' }));
 app.use(express.static(PUBLIC_DIR));
@@ -692,7 +737,7 @@ app.get('/api/ai/conversations/export-pdf', async (req, res) => {
     res.send(pdfBuffer);
   } catch (err) {
     console.error('Failed to generate A4 PDF report:', err);
-    res.status(500).json({ error: err.message || 'Failed to generate PDF report.' });
+    res.status(500).json({ error: safeErrorMessage(err, 'Failed to generate PDF report.') });
   }
 });
 
@@ -741,6 +786,15 @@ app.post('/api/ai/simulate', async (req, res) => {
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
+});
+
+app.use((err, _req, res, _next) => {
+  console.error('Unhandled request error:', err);
+  if (err?.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'Uploaded file exceeds the 16 MB size limit.' });
+  }
+  const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
+  res.status(status).json({ error: safeErrorMessage(err, 'Internal server error.') });
 });
 
 app.listen(PORT, () => {
