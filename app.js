@@ -46,6 +46,7 @@ const {
 } = require('./lib/aiResponder');
 const { generateLeadsPdfBuffer } = require('./lib/pdfReport');
 const { assertAllowedUpload } = require('./lib/uploadUtils');
+const { createRateLimiter } = require('./lib/rateLimit');
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -58,7 +59,11 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 16 * 1024 * 1024 },
+  limits: {
+    fileSize: 16 * 1024 * 1024,
+    files: 2,
+    fields: 25,
+  },
 });
 
 const app = express();
@@ -109,6 +114,37 @@ function safeErrorMessage(err, fallback = 'Request failed.') {
 }
 
 app.use(express.json({ limit: '5mb' }));
+
+const apiRateLimiter = createRateLimiter({
+  windowMs: 60_000,
+  max: 120,
+  keyPrefix: 'api-general',
+});
+const expensiveAiLimiter = createRateLimiter({
+  windowMs: 60_000,
+  max: 15,
+  keyPrefix: 'api-ai-expensive',
+  message: 'Too many AI requests. Please wait a minute before trying again.',
+});
+const pdfExportLimiter = createRateLimiter({
+  windowMs: 60_000,
+  max: 5,
+  keyPrefix: 'api-pdf-export',
+  message: 'Too many PDF export requests. Please wait a minute.',
+});
+const testMessageLimiter = createRateLimiter({
+  windowMs: 60_000,
+  max: 10,
+  keyPrefix: 'api-test-msg',
+  message: 'Too many test message requests. Please wait a minute.',
+});
+
+app.use('/api', apiRateLimiter);
+app.use('/api/ai/simulate', expensiveAiLimiter);
+app.use('/api/ai/providers/test', expensiveAiLimiter);
+app.use('/api/ai/conversations/export-pdf', pdfExportLimiter);
+app.use('/api/whatsapp/test-message', testMessageLimiter);
+
 app.use(express.static(PUBLIC_DIR, { dotfiles: 'deny' }));
 
 app.get('/uploads/:filename', (req, res) => {
@@ -185,7 +221,21 @@ function saveUploadedBrochure(file) {
 }
 
 // --- Server-Sent Events for real-time UI updates ---
+const MAX_SSE_CLIENTS = 25;
+const MAX_SSE_PER_IP = 5;
+const activeSseByIp = new Map();
+let activeSseTotal = 0;
+
 app.get('/api/events', (req, res) => {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const ipCount = activeSseByIp.get(ip) || 0;
+  if (activeSseTotal >= MAX_SSE_CLIENTS || ipCount >= MAX_SSE_PER_IP) {
+    return res.status(429).json({ error: 'Too many active event stream connections.' });
+  }
+
+  activeSseTotal += 1;
+  activeSseByIp.set(ip, ipCount + 1);
+
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
@@ -213,7 +263,15 @@ app.get('/api/events', (req, res) => {
     res.write(': ping\n\n');
   }, 25000);
 
+  let cleanedUp = false;
   req.on('close', () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    activeSseTotal = Math.max(0, activeSseTotal - 1);
+    const cur = activeSseByIp.get(ip) || 0;
+    if (cur <= 1) activeSseByIp.delete(ip);
+    else activeSseByIp.set(ip, cur - 1);
+
     clearInterval(heartbeat);
     waService.off('status', onStatus);
     waService.off('campaign', onCampaign);
