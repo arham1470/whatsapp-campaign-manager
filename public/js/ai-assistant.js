@@ -169,8 +169,19 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
   }
 
   function renderCourses() {
-    const openCount = state.courses.filter((c) => c.status === 'open' || c.status === 'upcoming').length;
-    courseEls.openBadge.textContent = `${openCount} active`;
+    const openCount = state.courses.filter((c) => c.status === 'open').length;
+    const upcomingCount = state.courses.filter((c) => c.status === 'upcoming').length;
+    const closedCount = state.courses.filter((c) => c.status === 'closed').length;
+    courseEls.openBadge.textContent = `${openCount + upcomingCount} active`;
+
+    const miniStats = $('coursesMiniStats');
+    if (miniStats) {
+      miniStats.innerHTML = [
+        `<span class="courses-stat-pill is-open"><strong>${openCount}</strong> Open</span>`,
+        `<span class="courses-stat-pill is-upcoming"><strong>${upcomingCount}</strong> Upcoming</span>`,
+        `<span class="courses-stat-pill is-closed"><strong>${closedCount}</strong> Closed</span>`,
+      ].join('');
+    }
 
     const query = courseEls.searchInput.value.trim().toLowerCase();
     const statusFilter = courseEls.filterSelect.value;
@@ -191,25 +202,26 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     courseEls.list.innerHTML = filtered
       .map((c) => {
         const brochureHtml = c.brochure?.url
-          ? `<a class="tag-pill" href="${escapeHtml(c.brochure.url)}" target="_blank" rel="noopener">Brochure attached</a>`
+          ? `<a class="tag-pill courses-brochure-pill" href="${escapeHtml(c.brochure.url)}" target="_blank" rel="noopener">Brochure attached</a>`
           : '';
         const nextStatus = c.status === 'closed' ? 'open' : 'closed';
         const toggleLabel = c.status === 'closed' ? 'Mark Open' : 'Mark Closed';
+        const safeStatus = ['open', 'upcoming', 'closed'].includes(c.status) ? c.status : 'open';
         return `
-          <article class="library-item">
-            <div class="library-item-head">
-              <div>
+          <article class="library-item course-card-item is-${safeStatus}">
+            <div class="library-item-head course-card-head">
+              <div class="course-card-title-wrap">
                 <h4>${escapeHtml(c.title)} ${badge(c.status)}</h4>
-                <span class="subtle">Updated ${formatTime(c.updatedAt || c.createdAt)}</span>
+                <span class="subtle course-card-updated">Updated ${formatTime(c.updatedAt || c.createdAt)}</span>
               </div>
-              <div class="library-item-actions">
+              <div class="library-item-actions course-card-actions">
                 <button class="btn btn-secondary btn-sm" type="button" data-action="toggle-status" data-next="${nextStatus}" data-id="${escapeHtml(c.id)}">${toggleLabel}</button>
                 <button class="btn btn-secondary btn-sm" type="button" data-action="edit" data-id="${escapeHtml(c.id)}">Edit</button>
                 <button class="icon-btn danger-icon" type="button" data-action="delete" data-id="${escapeHtml(c.id)}" title="Delete course"><svg><use href="#i-trash"/></svg></button>
               </div>
             </div>
-            <p class="library-item-preview">${escapeHtml(c.details)}</p>
-            ${brochureHtml ? `<div class="library-tags">${brochureHtml}</div>` : ''}
+            <p class="library-item-preview course-card-preview">${escapeHtml(c.details)}</p>
+            ${brochureHtml ? `<div class="library-tags course-card-tags">${brochureHtml}</div>` : ''}
           </article>
         `;
       })

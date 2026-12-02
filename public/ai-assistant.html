@@ -213,15 +213,20 @@
 
           <!-- TAB 1: PLAIN-TEXT COURSES -->
           <div id="tab-courses" class="ai-tab-panel" hidden>
-            <div class="library-layout">
-              <article class="card library-editor-card">
-                <div class="card-heading">
-                  <div>
-                    <h3 id="courseFormTitle">Add course details</h3>
-                    <p>Store full course details as plain text. Only <strong>Open</strong> &amp; <strong>Upcoming</strong> courses are promoted by AI.</p>
+            <div class="library-layout courses-layout">
+              <article class="card library-editor-card courses-editor-card">
+                <div class="card-heading courses-card-head">
+                  <div class="courses-title-group">
+                    <span class="courses-head-icon" aria-hidden="true">
+                      <svg><use href="#i-template"/></svg>
+                    </span>
+                    <div>
+                      <h3 id="courseFormTitle">Add course details</h3>
+                      <p>Store full course details as plain text. Only <strong>Open</strong> &amp; <strong>Upcoming</strong> courses are promoted by AI.</p>
+                    </div>
                   </div>
                 </div>
-                <form id="courseForm" class="library-form">
+                <form id="courseForm" class="library-form courses-form">
                   <div class="field">
                     <label for="courseTitleInput">Course title</label>
                     <input id="courseTitleInput" type="text" placeholder="e.g. Diploma in Quantity Surveying" required />
@@ -239,27 +244,36 @@
                       <label for="courseDetailsInput">Full course details (plain text)</label>
                       <button id="insertCourseTemplateBtn" class="text-btn btn-xs" type="button">Insert clean outline</button>
                     </div>
-                    <textarea id="courseDetailsInput" rows="12" placeholder="Paste all verified details: duration, schedule, modules, exact fees, total payable, installments, entry requirements, intake dates, location, and what needs staff confirmation..." required></textarea>
+                    <textarea id="courseDetailsInput" rows="11" placeholder="Paste all verified details: duration, schedule, modules, exact fees, total payable, installments, entry requirements, intake dates, location, and what needs staff confirmation..." required></textarea>
                   </div>
                   <div class="field">
                     <label for="courseBrochureInput">Optional flyer / PDF brochure</label>
-                    <input id="courseBrochureInput" type="file" accept="image/*,application/pdf" />
-                    <div id="existingBrochureRow" class="subtle" hidden>
+                    <div class="courses-file-box">
+                      <input id="courseBrochureInput" type="file" accept="image/*,application/pdf" />
+                    </div>
+                    <div id="existingBrochureRow" class="subtle courses-existing-brochure" hidden>
                       Current file: <a id="existingBrochureLink" href="#" target="_blank" rel="noopener">View</a>
                       <label class="ai-checkbox-row" style="margin-top:6px;">
                         <input id="removeBrochureCheck" type="checkbox" /> Remove current brochure
                       </label>
                     </div>
                   </div>
-                  <div class="library-form-actions">
+                  <div class="library-form-actions courses-form-actions">
                     <button id="cancelCourseEditBtn" class="btn btn-secondary btn-sm" type="button" hidden>Cancel</button>
                     <button id="saveCourseBtn" class="btn btn-primary btn-sm" type="submit">Save course</button>
                   </div>
                 </form>
               </article>
 
-              <article class="card library-list-card">
-                <div class="filter-bar">
+              <article class="card library-list-card courses-list-card">
+                <div class="card-heading courses-list-head">
+                  <div>
+                    <h3>Course Knowledge Base</h3>
+                    <p>Verified plain-text programs &amp; brochures used by the AI ambassador.</p>
+                  </div>
+                  <div id="coursesMiniStats" class="courses-mini-stats" aria-label="Course status counts"></div>
+                </div>
+                <div class="filter-bar courses-filter-bar">
                   <div class="search-box">
                     <svg><use href="#i-search"/></svg>
                     <input id="courseSearchInput" type="search" placeholder="Search courses..." />
@@ -271,7 +285,7 @@
                     <option value="closed">Closed only</option>
                   </select>
                 </div>
-                <div id="coursesList" class="library-items"></div>
+                <div id="coursesList" class="library-items courses-items"></div>
               </article>
             </div>
           </div>
