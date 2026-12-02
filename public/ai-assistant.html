@@ -345,18 +345,40 @@
 
           <!-- TAB 3: TEST SIMULATOR -->
           <div id="tab-simulator" class="ai-tab-panel" hidden>
-            <article class="card ai-sim-card">
-              <div class="card-heading">
-                <div>
-                  <h3>Campus Ambassador Simulator</h3>
-                  <p>Test how your AI replies using <code>prompt/prompt.md</code> + your Open courses before turning on live WhatsApp auto-reply.</p>
+            <article class="card ai-sim-card sim-card">
+              <div class="card-heading sim-card-head">
+                <div class="sim-title-group">
+                  <span class="sim-head-icon" aria-hidden="true">
+                    <svg><use href="#i-bot"/></svg>
+                  </span>
+                  <div>
+                    <div class="sim-title-row">
+                      <h3>Campus Ambassador Simulator</h3>
+                      <span class="sim-sandbox-pill">Sandbox</span>
+                    </div>
+                    <p>Test how your AI replies using <code>prompt/prompt.md</code> + your Open courses before turning on live WhatsApp auto-reply.</p>
+                  </div>
                 </div>
-                <button id="simResetBtn" class="btn btn-secondary btn-sm" type="button">Reset chat</button>
+                <div class="sim-head-actions">
+                  <button id="simResetBtn" class="btn btn-secondary btn-sm" type="button">
+                    <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+                    <span>Reset chat</span>
+                  </button>
+                </div>
               </div>
+
+              <div class="sim-quick-prompts" aria-label="Sample student prompts">
+                <span class="sim-quick-label">Try asking:</span>
+                <button class="sim-prompt-chip" type="button" data-sim-prompt="Hi, what courses are currently open?">Open courses?</button>
+                <button class="sim-prompt-chip" type="button" data-sim-prompt="Can you share the fees and installment options?">Fees &amp; installments</button>
+                <button class="sim-prompt-chip" type="button" data-sim-prompt="Do you have weekend batches?">Weekend schedule</button>
+                <button class="sim-prompt-chip" type="button" data-sim-prompt="I would like to register now. How do I proceed?">Ready to register</button>
+              </div>
+
               <div id="simMessages" class="ai-chat-messages">
                 <div class="library-empty">Send a test student message below (e.g. "Hi, what courses are open?" or "How much is the QS course?").</div>
               </div>
-              <div id="simDebugMeta" class="subtle" style="margin-bottom:10px;"></div>
+              <div id="simDebugMeta" class="subtle sim-debug-bar"></div>
               <form id="simForm" class="ai-reply-bar">
                 <textarea id="simInput" rows="1" placeholder="Type a simulated student WhatsApp message (Enter to send)..."></textarea>
                 <button id="simSendBtn" class="btn btn-primary btn-sm ai-send-btn" type="submit">

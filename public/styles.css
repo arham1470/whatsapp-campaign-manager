@@ -6383,3 +6383,172 @@ select {
     justify-content: center;
   }
 }
+
+/* --- Modern Simulator Card (#tab-simulator > article.ai-sim-card) --- */
+.sim-card {
+  padding: 24px;
+  border-radius: 18px;
+}
+
+.sim-card-head {
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.sim-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+}
+
+.sim-head-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #059669;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+}
+
+.sim-head-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.sim-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sim-sandbox-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sim-head-actions {
+  flex-shrink: 0;
+}
+
+.sim-head-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sim-head-actions .btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+}
+
+.sim-quick-prompts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fbf9;
+  border: 1px solid #e4ede8;
+  margin-bottom: 14px;
+}
+
+.sim-quick-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #5b7268;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 2px;
+}
+
+.sim-prompt-chip {
+  border: 1px solid #d5e3dc;
+  background: #ffffff;
+  color: #1e332b;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.sim-prompt-chip:hover {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.sim-debug-bar {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f4f8f6;
+  border: 1px solid #e2ebe6;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: #365045;
+  line-height: 1.45;
+}
+
+.sim-debug-bar:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .sim-card {
+    padding: 16px;
+  }
+
+  .sim-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sim-head-actions {
+    width: 100%;
+  }
+
+  .sim-head-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sim-quick-prompts {
+    padding: 9px 10px;
+    gap: 6px;
+  }
+
+  .sim-quick-label {
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  .sim-prompt-chip {
+    font-size: 0.75rem;
+    padding: 5px 10px;
+  }
+}

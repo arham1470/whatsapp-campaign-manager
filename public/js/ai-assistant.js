@@ -811,6 +811,15 @@ NEEDS STAFF CONFIRMATION (DO NOT GUESS):
     renderSimulator();
   });
 
+  document.querySelectorAll('[data-sim-prompt]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const promptText = chip.getAttribute('data-sim-prompt') || '';
+      if (!promptText) return;
+      simEls.input.value = promptText;
+      simEls.input.focus();
+    });
+  });
+
   simEls.form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = simEls.input.value.trim();
