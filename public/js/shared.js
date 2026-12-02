@@ -354,12 +354,7 @@ window.WAManager = (() => {
           },
         });
       });
-      const sidebarFoot = adminSidebar.querySelector('.sidebar-foot');
-      if (sidebarFoot) {
-        adminSidebar.insertBefore(signOutBtn, sidebarFoot);
-      } else {
-        adminSidebar.appendChild(signOutBtn);
-      }
+      adminSidebar.appendChild(signOutBtn);
     }
 
     const confirmCancel = $('confirmCancel');
