@@ -45,6 +45,7 @@ const {
   clearProviderCooldown,
 } = require('./lib/aiResponder');
 const { generateLeadsPdfBuffer } = require('./lib/pdfReport');
+const { assertAllowedUpload } = require('./lib/uploadUtils');
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -108,8 +109,27 @@ function safeErrorMessage(err, fallback = 'Request failed.') {
 }
 
 app.use(express.json({ limit: '5mb' }));
-app.use(express.static(PUBLIC_DIR));
-app.use('/uploads', express.static(UPLOADS_DIR));
+app.use(express.static(PUBLIC_DIR, { dotfiles: 'deny' }));
+
+app.get('/uploads/:filename', (req, res) => {
+  const filename = String(req.params.filename || '');
+  if (!/^[a-zA-Z0-9._-]+$/.test(filename) || filename.startsWith('.')) {
+    return res.status(400).json({ error: 'Invalid filename.' });
+  }
+  const resolved = path.resolve(UPLOADS_DIR, filename);
+  const baseDir = path.resolve(UPLOADS_DIR) + path.sep;
+  if (!resolved.startsWith(baseDir) || !fs.existsSync(resolved)) {
+    return res.status(404).json({ error: 'File not found.' });
+  }
+  const ext = path.extname(filename).toLowerCase();
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (ext === '.pdf') {
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  } else {
+    res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+  }
+  res.sendFile(resolved);
+});
 
 // --- Clean multi-page routes ---
 const PAGE_ROUTES = {
@@ -133,17 +153,14 @@ Object.entries(PAGE_ROUTES).forEach(([routePath, fileName]) => {
 /** Save an uploaded image buffer to `uploads/` and return metadata. */
 function saveUploadedPhoto(file) {
   if (!file) return null;
-  if (!file.mimetype || !file.mimetype.startsWith('image/')) {
-    throw new Error('Uploaded photo must be an image file (JPG, PNG, WebP, GIF).');
-  }
-  const ext = path.extname(file.originalname || '').toLowerCase() || '.jpg';
-  const filename = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+  const verified = assertAllowedUpload(file, { allowPdf: false, label: 'Uploaded photo' });
+  const filename = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${verified.ext}`;
   const fullPath = path.join(UPLOADS_DIR, filename);
   fs.writeFileSync(fullPath, file.buffer);
   return {
     filename,
-    originalName: file.originalname,
-    mimetype: file.mimetype,
+    originalName: verified.safeOriginalName,
+    mimetype: verified.mimetype,
     size: file.size,
     path: fullPath,
     url: `/uploads/${filename}`,
@@ -153,19 +170,14 @@ function saveUploadedPhoto(file) {
 /** Save an uploaded course brochure (image or PDF) to `uploads/` and return metadata. */
 function saveUploadedBrochure(file) {
   if (!file) return null;
-  const isImage = file.mimetype && file.mimetype.startsWith('image/');
-  const isPdf = file.mimetype === 'application/pdf';
-  if (!isImage && !isPdf) {
-    throw new Error('Course brochure must be an image (JPG, PNG, WebP) or a PDF file.');
-  }
-  const ext = path.extname(file.originalname || '').toLowerCase() || (isPdf ? '.pdf' : '.jpg');
-  const filename = `brochure-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+  const verified = assertAllowedUpload(file, { allowPdf: true, label: 'Course brochure' });
+  const filename = `brochure-${Date.now()}-${crypto.randomBytes(6).toString('hex')}${verified.ext}`;
   const fullPath = path.join(UPLOADS_DIR, filename);
   fs.writeFileSync(fullPath, file.buffer);
   return {
     filename,
-    originalName: file.originalname,
-    mimetype: file.mimetype,
+    originalName: verified.safeOriginalName,
+    mimetype: verified.mimetype,
     size: file.size,
     path: fullPath,
     url: `/uploads/${filename}`,
@@ -236,11 +248,20 @@ app.post('/api/whatsapp/test-message', upload.single('photo'), async (req, res) 
         sampleVariables = {};
       }
     }
+    let verifiedPhotoFile = null;
+    if (req.file) {
+      const verified = assertAllowedUpload(req.file, { allowPdf: false, label: 'Test photo' });
+      verifiedPhotoFile = {
+        ...req.file,
+        mimetype: verified.mimetype,
+        originalname: verified.safeOriginalName,
+      };
+    }
     const result = await waService.sendTestMessage({
       phone: req.body.phone || '',
       defaultCountryCode: req.body.defaultCountryCode || '',
       template: req.body.template || '',
-      photoFile: req.file || null,
+      photoFile: verifiedPhotoFile,
       sampleVariables,
     });
     res.json(result);
